@@ -3,8 +3,11 @@ local API_CONFIG = {
 	COPYRIGHT = "© Thaimod • Devthaimod • Zalo: https://zalo.me/0362308018",
 }
 
+local CUSTOM_KEYS = {
+	["THAIMOD_VIP"] = true,
+}
+
 local STOCK_LOADER_URL = "https://api.luarmor.net/files/v4/loaders/0ae9fe4cf963e3a13d25eed0e2ce5940.lua"
-local LUARMOR_SCRIPT_ID = "0ae9fe4cf963e3a13d25eed0e2ce5940"
 local THAIMOD_LOGO_ID = "rbxassetid://6031094678"
 
 local FOLDER = "Thaimod Hub"
@@ -142,18 +145,6 @@ local function Notify(title, desc, duration)
 	end)
 end
 
-local function ToTime(expire)
-	if not expire or expire <= 0 then return "Lifetime" end
-	local left = expire - os.time()
-	if left < 0 then return "Expired" end
-	local days = math.floor(left / 86400)
-	local hours = math.floor((left % 86400) / 3600)
-	local minutes = math.floor((left % 3600) / 60)
-	if days > 0 then return string.format("%dd %dh", days, hours) end
-	if hours > 0 then return string.format("%dh %dm", hours, minutes) end
-	return string.format("%dm", minutes)
-end
-
 local function SaveKey(key)
 	pcall(function()
 		if not IsFolderFunc(FOLDER) then MakeFolderFunc(FOLDER) end
@@ -191,54 +182,21 @@ local function ResolveAndLoadKey(keyStr, hooks)
 	end
 
 	local startTime = os.clock()
-	onStatus("Đang xác thực key Thaimod...")
+	onStatus("Đang kiểm tra key Thaimod...")
+	task.wait(0.15)
 
-	local sdkOk, LuarmorAPI = pcall(function()
-		return loadstring(game:HttpGet("https://sdkapi-public.luarmor.net/library.lua"))()
-	end)
-
-	if not sdkOk or type(LuarmorAPI) ~= "table" then
-		onFail("sdk_unreachable")
-		return
-	end
-
-	LuarmorAPI.script_id = LUARMOR_SCRIPT_ID
-
-	local checkOk, status = pcall(function()
-		return LuarmorAPI.check_key(keyStr)
-	end)
-
-	if not checkOk or type(status) ~= "table" then
-		onFail("check_error")
-		return
-	end
-
-	local code = status.code or ""
-	local data = status.data
-
-	if code ~= "KEY_VALID" then
+	if not CUSTOM_KEYS[keyStr] then
 		ClearKey()
-		onFail(code, status.message)
+		onFail("KEY_INCORRECT", "Key Thaimod không đúng.")
 		return
 	end
 
-	local expire = data and data.auth_expire or 0
-	if expire and expire > 0 and expire ~= -1 and expire <= os.time() then
-		ClearKey()
-		onFail("KEY_EXPIRED", "Key đã hết hạn")
-		return
-	end
-
-	local permanent = (not expire) or expire == 0 or expire == -1
 	local elapsedStr = string.format("%.2fs", os.clock() - startTime)
-
 	SaveKey(keyStr)
+
 	local env = (getgenv and getgenv()) or _G
 	env.script_key = keyStr
 	env.key = keyStr
-	env.key_expire = expire
-	env.key_note = (data and data.note) or ""
-	env.key_executions = (data and data.total_executions) or 0
 	env.thaimod_tier = "Premium"
 	env.thaimod_copyright = API_CONFIG.COPYRIGHT
 	env.thaimod_zalo = API_CONFIG.ZALO_LINK
@@ -256,10 +214,8 @@ local function ResolveAndLoadKey(keyStr, hooks)
 	end)
 
 	onStatus("Xác thực thành công! Đang kích hoạt bản cao nhất...")
-
 	onSuccess({
-		permanent = permanent,
-		expire = expire,
+		permanent = true,
 		elapsedStr = elapsedStr,
 	})
 
@@ -639,7 +595,7 @@ local function ShowKeyUI()
 			onSuccess = function(info)
 				submitting = false
 				if LRMStatusLabel then
-					LRMStatusLabel.Text = info.permanent and "Thaimod Premium Vĩnh Viễn" or ("Còn lại: " .. ToTime(info.expire))
+					LRMStatusLabel.Text = "Thaimod Premium Kích Hoạt"
 					LRMStatusLabel.TextColor3 = Color3.fromRGB(115, 245, 165)
 				end
 				if DisplayNameLbl then
@@ -647,7 +603,7 @@ local function ShowKeyUI()
 				end
 
 				SetStatus("Kích hoạt bản xịn nhất trong " .. info.elapsedStr .. "!", Color3.fromRGB(115, 245, 165))
-				Notify("Thaimod © Verified (" .. info.elapsedStr .. ")", "Hạn dùng: " .. ToTime(info.expire))
+				Notify("Thaimod © Verified (" .. info.elapsedStr .. ")", "Đã mở khóa bản cao nhất.")
 
 				task.wait(0.25)
 				AnimateClose()
@@ -656,12 +612,7 @@ local function ShowKeyUI()
 				submitting = false
 				local msgMap = {
 					empty = "Vui lòng nhập key trước.",
-					sdk_unreachable = "Không kết nối được Luarmor SDK.",
-					check_error = "Lỗi xác thực — thử lại sau.",
-					KEY_HWID_LOCKED = "Sai HWID — liên hệ Zalo Thaimod.",
-					KEY_EXPIRED = "Key đã hết hạn.",
-					KEY_BANNED = "Key đã bị khóa.",
-					KEY_INCORRECT = "Key không tồn tại.",
+					KEY_INCORRECT = "Key không đúng — liên hệ Zalo Thaimod.",
 				}
 				local col = (code == "empty") and Color3.fromRGB(255, 195, 95) or Color3.fromRGB(255, 95, 115)
 				local shown = msgMap[code] or tostring(message or ("Lỗi: " .. tostring(code)))

@@ -14,7 +14,17 @@ local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local TweenService = game:GetService("TweenService")
 local StarterGui = game:GetService("StarterGui")
+
+if not game:IsLoaded() then
+	pcall(function() game.Loaded:Wait() end)
+end
+
 local LocalPlayer = Players.LocalPlayer
+if not LocalPlayer then
+	Players:GetPropertyChangedSignal("LocalPlayer"):Wait()
+	LocalPlayer = Players.LocalPlayer
+end
+
 local Mouse = LocalPlayer:GetMouse()
 
 local IsFileFunc = isfile or function() return false end
@@ -39,27 +49,49 @@ local function GetHWID()
 end
 
 local function Tween(obj, props, t, style, dir)
+	if not obj then return end
 	style = style or Enum.EasingStyle.Quint
 	dir = dir or Enum.EasingDirection.Out
-	TweenService:Create(obj, TweenInfo.new(t, style, dir), props):Play()
+	pcall(function()
+		TweenService:Create(obj, TweenInfo.new(t, style, dir), props):Play()
+	end)
 end
 
 local function Protect(gui)
+	local attached = false
 	local env = (getgenv and getgenv()) or _G
-	if env.HIDEUI then
-		gui.Parent = env.HIDEUI
-	elseif gethui then
-		gui.Parent = gethui()
-	elseif syn and syn.protect_gui then
-		syn.protect_gui(gui)
-		gui.Parent = game:GetService("CoreGui")
-	else
-		gui.Parent = game:GetService("CoreGui")
+
+	if env and env.HIDEUI then
+		attached = pcall(function() gui.Parent = env.HIDEUI end)
+	end
+	if not attached and gethui then
+		attached = pcall(function()
+			local h = gethui()
+			if h then gui.Parent = h end
+		end)
+	end
+	if not attached and syn and syn.protect_gui then
+		attached = pcall(function()
+			syn.protect_gui(gui)
+			gui.Parent = game:GetService("CoreGui")
+		end)
+	end
+	if not attached then
+		attached = pcall(function()
+			gui.Parent = game:GetService("CoreGui")
+		end)
+	end
+	if not attached then
+		pcall(function()
+			gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+		end)
 	end
 end
 
 local function New(class, props, parent)
-	local inst = Instance.new(class)
+	local ok, inst = pcall(function() return Instance.new(class) end)
+	if not ok or not inst then return nil end
+
 	for k, v in pairs(props) do
 		if k ~= "Children" and k ~= "Parent" then
 			pcall(function() inst[k] = v end)
@@ -67,18 +99,21 @@ local function New(class, props, parent)
 	end
 	if props.Children then
 		for _, c in ipairs(props.Children) do
-			pcall(function() c.Parent = inst end)
+			if c then
+				pcall(function() c.Parent = inst end)
+			end
 		end
 	end
-	inst.Parent = props.Parent or parent
+	pcall(function() inst.Parent = props.Parent or parent end)
 	return inst
 end
 
 local function CircleRipple(btn, mx, my)
 	task.spawn(function()
+		if not btn then return end
 		btn.ClipsDescendants = true
-		local nx = mx - btn.AbsolutePosition.X
-		local ny = my - btn.AbsolutePosition.Y
+		local nx = (mx or btn.AbsolutePosition.X) - btn.AbsolutePosition.X
+		local ny = (my or btn.AbsolutePosition.Y) - btn.AbsolutePosition.Y
 		local sz = math.max(btn.AbsoluteSize.X, btn.AbsoluteSize.Y) * 1.6
 		local c = New("ImageLabel", {
 			Name = "Ripple",
@@ -93,7 +128,7 @@ local function CircleRipple(btn, mx, my)
 		Tween(c, { Size = UDim2.new(0, sz, 0, sz), Position = UDim2.new(0.5, -sz / 2, 0.5, -sz / 2) }, 0.4, Enum.EasingStyle.Quad)
 		Tween(c, { ImageTransparency = 1 }, 0.4, Enum.EasingStyle.Linear)
 		task.wait(0.42)
-		c:Destroy()
+		pcall(function() c:Destroy() end)
 	end)
 end
 
@@ -124,18 +159,6 @@ local function SaveKey(key)
 		if not IsFolderFunc(FOLDER) then MakeFolderFunc(FOLDER) end
 		WriteFileFunc(KEY_FILE, HttpService:JSONEncode({ key = tostring(key):gsub("%s+", "") }))
 	end)
-end
-
-local function LoadSavedKey()
-	if IsFolderFunc(FOLDER) and IsFileFunc(KEY_FILE) then
-		local ok, v = pcall(function()
-			return HttpService:JSONDecode(ReadFileFunc(KEY_FILE))
-		end)
-		if ok and type(v) == "table" and v.key then
-			return tostring(v.key):gsub("%s+", "")
-		end
-	end
-	return ""
 end
 
 local function ClearKey()
@@ -266,6 +289,7 @@ local function ShowKeyUI()
 	local SG = Instance.new("ScreenGui")
 	SG.Name = "TM_RED_" .. tostring(math.random(1e6))
 	SG.ZIndexBehavior = Enum.ZIndexBehavior.Global
+	SG.DisplayOrder = 9999
 	SG.ResetOnSpawn = false
 	SG.IgnoreGuiInset = true
 	Protect(SG)
@@ -379,7 +403,7 @@ local function ShowKeyUI()
 		ZIndex = 203,
 		Parent = Header
 	})
-	CloseBtn.MouseButton1Click:Connect(function() SG:Destroy() end)
+	CloseBtn.MouseButton1Click:Connect(function() pcall(function() SG:Destroy() end) end)
 
 	local LW = 168
 	local RX = LW + 16
@@ -492,7 +516,7 @@ local function ShowKeyUI()
 				Enum.ThumbnailSize.Size100x100
 			)
 		end)
-		if ok and img then AvatarImg.Image = img end
+		if ok and img and AvatarImg then AvatarImg.Image = img end
 	end)
 
 	local NoticeBg = New("Frame", {
@@ -592,14 +616,16 @@ local function ShowKeyUI()
 	})
 
 	local function SetStatus(msg, col)
-		StatusLabel.Text = msg
-		StatusLabel.TextColor3 = col or Color3.fromRGB(235, 155, 165)
+		if StatusLabel then
+			StatusLabel.Text = msg
+			StatusLabel.TextColor3 = col or Color3.fromRGB(235, 155, 165)
+		end
 	end
 
 	local function AnimateClose()
 		Tween(Card, { Size = UDim2.new(0, W * 0.7, 0, H * 0.7), BackgroundTransparency = 1 }, 0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
 		Tween(Backdrop, { BackgroundTransparency = 1 }, 0.18, Enum.EasingStyle.Quint)
-		task.delay(0.2, function() SG:Destroy() end)
+		task.delay(0.2, function() pcall(function() SG:Destroy() end) end)
 	end
 
 	local function SubmitKey(keyStr)
@@ -612,9 +638,13 @@ local function ShowKeyUI()
 			end,
 			onSuccess = function(info)
 				submitting = false
-				LRMStatusLabel.Text = info.permanent and "Thaimod Premium Vĩnh Viễn" or ("Còn lại: " .. ToTime(info.expire))
-				LRMStatusLabel.TextColor3 = Color3.fromRGB(115, 245, 165)
-				DisplayNameLbl.TextColor3 = Color3.fromRGB(145, 245, 180)
+				if LRMStatusLabel then
+					LRMStatusLabel.Text = info.permanent and "Thaimod Premium Vĩnh Viễn" or ("Còn lại: " .. ToTime(info.expire))
+					LRMStatusLabel.TextColor3 = Color3.fromRGB(115, 245, 165)
+				end
+				if DisplayNameLbl then
+					DisplayNameLbl.TextColor3 = Color3.fromRGB(145, 245, 180)
+				end
 
 				SetStatus("Kích hoạt bản xịn nhất trong " .. info.elapsedStr .. "!", Color3.fromRGB(115, 245, 165))
 				Notify("Thaimod © Verified (" .. info.elapsedStr .. ")", "Hạn dùng: " .. ToTime(info.expire))
@@ -667,19 +697,24 @@ local function ShowKeyUI()
 		}
 	})
 
-	EnterBtn.MouseEnter:Connect(function()
-		Tween(EnterBtn, { BackgroundColor3 = Color3.fromRGB(220, 50, 75) }, 0.12)
-	end)
-	EnterBtn.MouseLeave:Connect(function()
-		Tween(EnterBtn, { BackgroundColor3 = Color3.fromRGB(195, 35, 60) }, 0.14)
-	end)
-	EnterBtn.MouseButton1Click:Connect(function()
-		CircleRipple(EnterBtn, Mouse.X, Mouse.Y)
-		SubmitKey(KeyInput.Text)
-	end)
-KeyInput.FocusLost:Connect(function(enterPressed)
-		if enterPressed then SubmitKey(KeyInput.Text) end
-	end)
+	if EnterBtn then
+		EnterBtn.MouseEnter:Connect(function()
+			Tween(EnterBtn, { BackgroundColor3 = Color3.fromRGB(220, 50, 75) }, 0.12)
+		end)
+		EnterBtn.MouseLeave:Connect(function()
+			Tween(EnterBtn, { BackgroundColor3 = Color3.fromRGB(195, 35, 60) }, 0.14)
+		end)
+		EnterBtn.MouseButton1Click:Connect(function()
+			CircleRipple(EnterBtn, Mouse and Mouse.X, Mouse and Mouse.Y)
+			SubmitKey(KeyInput and KeyInput.Text or "")
+		end)
+	end
+
+	if KeyInput then
+		KeyInput.FocusLost:Connect(function(enterPressed)
+			if enterPressed then SubmitKey(KeyInput.Text) end
+		end)
+	end
 
 	New("TextLabel", {
 		BackgroundTransparency = 1,
@@ -695,23 +730,10 @@ KeyInput.FocusLost:Connect(function(enterPressed)
 	})
 end
 
-ShowKeyUI()
-	KeyInput.FocusLost:Connect(function(enterPressed)
-		if enterPressed then SubmitKey(KeyInput.Text) end
-	end)
-
-	New("TextLabel", {
-		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 8, 1, -22),
-		Size = UDim2.new(1, -16, 0, 16),
-		Font = Enum.Font.GothamBold,
-		Text = API_CONFIG.COPYRIGHT,
-		TextColor3 = Color3.fromRGB(225, 130, 145),
-		TextSize = 9,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		ZIndex = 203,
-		Parent = Card
-	})
-end
-
-ShowKeyUI()
+task.spawn(function()
+	task.wait(0.2)
+	local ok, err = pcall(ShowKeyUI)
+	if not ok then
+		warn("[Thaimod UI Error] " .. tostring(err))
+	end
+end)

@@ -1,6 +1,7 @@
 local API_CONFIG = {
+	ZALO_PHONE = "0362308018",
 	ZALO_LINK = "https://zalo.me/0362308018",
-	COPYRIGHT = "© Thaimod • Devthaimod • Zalo: https://zalo.me/0362308018",
+	COPYRIGHT = "© Thaimod • Zalo: 0362308018",
 }
 
 local FREE_KEYS = {
@@ -20,26 +21,47 @@ local THAIMOD_LOGO_ID = "rbxassetid://6031094678"
 local FOLDER = "Thaimod Hub"
 local KEY_FILE = FOLDER .. "/ThaimodFreeKey.json"
 
-local THEME = {
+local PALETTE = {
 	BRAND = "Thaimod",
-	RED_BG = Color3.fromRGB(24, 11, 15),
-	RED_PANEL = Color3.fromRGB(36, 15, 22),
-	RED_INPUT = Color3.fromRGB(14, 6, 9),
-	RED_ACCENT = Color3.fromRGB(215, 42, 65),
-	GOLD = Color3.fromRGB(255, 204, 72),
-	GOLD_DARK = Color3.fromRGB(140, 92, 18),
-	TEXT_MAIN = Color3.fromRGB(255, 232, 236),
+	BG_DARK = Color3.fromRGB(22, 10, 14),
+	PANEL = Color3.fromRGB(36, 15, 21),
+	PANEL_ALT = Color3.fromRGB(48, 19, 27),
+	INPUT_BG = Color3.fromRGB(16, 7, 10),
+	ACCENT_RED = Color3.fromRGB(214, 45, 66),
+	ACCENT_GOLD = Color3.fromRGB(255, 198, 76),
+	ACCENT_CORAL = Color3.fromRGB(255, 118, 92),
+	TEXT = Color3.fromRGB(255, 235, 238),
+	TEXT_MUTED = Color3.fromRGB(235, 165, 174),
 }
 
-local VI_DICT = {
+-- Từ điển Việt hóa các mục thường gặp trên giao diện game
+local VI_MAP = {
 	["Main"] = "Chính",
 	["Home"] = "Trang Chủ",
 	["Sub Farm"] = "Farm Phụ",
 	["Sea Event"] = "Sự Kiện Biển",
+	["Player"] = "Người Chơi",
+	["Players"] = "Người Chơi",
+	["Teleport"] = "Dịch Chuyển",
+	["Stats"] = "Chỉ Số",
+	["Shop"] = "Cửa Hàng",
+	["Fruits"] = "Trái Ác Quỷ",
+	["Fruit"] = "Trái Ác Quỷ",
+	["Raids"] = "Đột Kích",
+	["Raid"] = "Đột Kích",
+	["Quests"] = "Nhiệm Vụ",
+	["Quest"] = "Nhiệm Vụ",
+	["Combat"] = "Chiến Đấu",
+	["Visual"] = "Hiển Thị",
+	["Visuals"] = "Hiển Thị",
+	["Misc"] = "Tiện Ích",
 	["Settings"] = "Cài Đặt",
-	["Credits"] = "Tín Dụng",
-	["Farm Settings"] = "Cài Đặt Farm",
+	["Setting"] = "Cài Đặt",
+	["Credits"] = "Zalo Hỗ Trợ",
+	["Credit"] = "Zalo Hỗ Trợ",
+	["Farm Settings"] = "Thiết Lập Farm",
 	["Auto Farm"] = "Tự Động Farm",
+	["Auto Farm Level"] = "Tự Động Farm Cấp",
 	["Take Quest"] = "Nhận Nhiệm Vụ",
 	["Accept Quest for Bones/Cakes"] = "Tự nhận nhiệm vụ Xương / Bánh",
 	["Auto Bones"] = "Tự Động Farm Xương",
@@ -47,12 +69,26 @@ local VI_DICT = {
 	["Health Mob%"] = "Máu Quái %",
 	["Auto Random Surprise"] = "Tự Động Quay Bất Ngờ",
 	["Auto Pray"] = "Tự Động Cầu Nguyện",
-	["Tween Option"] = "Kiểu Di Chuyển",
+	["Tween Option"] = "Chế Độ Di Chuyển",
 	["Tweening Speed"] = "Tốc Độ Di Chuyển",
 	["Farm Distance"] = "Khoảng Cách Farm",
 	["Bring Radius"] = "Bán Kính Gom Quái",
-	["Pos Method"] = "Vị Trí Đứng",
-	["Search..."] = "Tìm kiếm...",
+	["Pos Method"] = "Tư Thế Đứng",
+	["Search..."] = "Tìm chức năng...",
+	["Search"] = "Tìm kiếm",
+	["Select Weapon"] = "Chọn Vũ Khí",
+	["Weapon"] = "Vũ Khí",
+	["Refresh"] = "Làm Mới",
+	["Enabled"] = "Đang Bật",
+	["Disabled"] = "Đang Tắt",
+	["Fast Attack"] = "Đánh Nhanh",
+	["Bring Mob"] = "Gom Quái",
+	["Auto Haki"] = "Tự Bật Haki",
+	["Observation"] = "Haki Quan Sát",
+	["Buso"] = "Haki Vũ Trang",
+	["Server Hop"] = "Đổi Server",
+	["Rejoin"] = "Vào Lại Server",
+	["Anti AFK"] = "Chống AFK",
 }
 
 local Players = game:GetService("Players")
@@ -171,7 +207,7 @@ local function CircleRipple(btn, mx, my)
 		local c = New("ImageLabel", {
 			Name = "Ripple",
 			Image = "rbxassetid://266543268",
-			ImageColor3 = Color3.fromRGB(255, 225, 165),
+			ImageColor3 = PALETTE.ACCENT_GOLD,
 			ImageTransparency = 0.8,
 			BackgroundTransparency = 1,
 			ZIndex = btn.ZIndex + 5,
@@ -209,103 +245,131 @@ local function ClearKey()
 	end)
 end
 
-local function TranslateAndBrand(text)
-	if type(text) ~= "string" then return text end
-	local s = text
-	s = s:gsub("Quantum%s*Onyx%s*Project%s*NEXT", THEME.BRAND .. " Việt Hóa")
-	s = s:gsub("Quantum%s*Onyx", THEME.BRAND)
-	s = s:gsub("QUANTUM%s*ONYX", string.upper(THEME.BRAND))
-	s = s:gsub("Quantum", THEME.BRAND)
-	s = s:gsub("QUANTUM", string.upper(THEME.BRAND))
-	s = s:gsub("quantum", string.lower(THEME.BRAND))
+local function IsZaloOnlyCreditText(str)
+	if type(str) ~= "string" then return false end
+	local low = str:lower()
+	return low:find("quantum") ~= nil
+		or low:find("discord") ~= nil
+		or low:find("flazhy") ~= nil
+		or low:find("onyx") ~= nil
+		or low:find("developer") ~= nil
+		or low:find("by ") ~= nil
+end
 
-	if VI_DICT[s] then
-		return VI_DICT[s]
+local function TranslateText(raw)
+	if type(raw) ~= "string" or raw == "" then return raw end
+
+	-- Thay thế thương hiệu cũ sang Thaimod
+local s = raw
+	s = s:gsub("Quantum%s*Onyx%s*Project%s*NEXT", PALETTE.BRAND .. " Hub")
+	s = s:gsub("Quantum%s*Onyx", PALETTE.BRAND)
+	s = s:gsub("QUANTUM%s*ONYX", string.upper(PALETTE.BRAND))
+	s = s:gsub("Quantum", PALETTE.BRAND)
+	s = s:gsub("QUANTUM", string.upper(PALETTE.BRAND))
+	s = s:gsub("quantum", string.lower(PALETTE.BRAND))
+	s = s:gsub("v%.Freemium", "Bản Miễn Phí")
+	s = s:gsub("Freemium", "Bản Miễn Phí")
+	s = s:gsub("Blox Fruit", "Blox Fruits")
+
+	-- Tra từ điển chính xác hoặc theo cụm từ
+	if VI_MAP[s] then
+		return VI_MAP[s]
 	end
-	for k, v in pairs(VI_DICT) do
-		if s == k then
-			return v
+	local trimmed = s:match("^%s*(.-)%s*$")
+	if trimmed and VI_MAP[trimmed] then
+		return VI_MAP[trimmed]
+	end
+
+	-- Dịch từng cụm từ phổ biến nếu là câu ghép
+	for eng, vi in pairs(VI_MAP) do
+		if #eng >= 4 then
+			s = s:gsub(eng:gsub("([%W])", "%%%1"), vi)
 		end
 	end
+
 	return s
 end
 
-local function IsPurple(col)
+local function IsPurpleLike(col)
 	if typeof(col) ~= "Color3" then return false end
 	local r, g, b = col.R * 255, col.G * 255, col.B * 255
-	return (b > r + 15) or (r > 65 and b > 105 and g < 155)
+	return (b > r + 14) or (r > 65 and b > 105 and g < 160)
 end
 
-local function ToRedColor(col)
+local function MapToThaimodRed(col)
 	if typeof(col) ~= "Color3" then return col end
 	local r, g, b = col.R * 255, col.G * 255, col.B * 255
-	local lvl = math.clamp(math.max(r, b) / 255, 0.14, 1)
+	local level = math.clamp(math.max(r, b) / 255, 0.14, 1)
 	return Color3.fromRGB(
-		math.clamp(lvl * 215 + 24, 24, 245),
-		math.clamp(lvl * 34 + 8, 8, 60),
-		math.clamp(lvl * 52 + 12, 12, 80)
+		math.clamp(level * 218 + 24, 22, 245),
+		math.clamp(level * 36 + 8, 8, 62),
+		math.clamp(level * 56 + 12, 12, 84)
 	)
 end
 
-local function CollectExternalGuis()
-	local list = {}
-	local function scanParent(p)
-		if not p then return end
-		local ok, ch = pcall(function() return p:GetChildren() end)
+local function CollectTargetGuis()
+	local guis = {}
+	local function addFrom(container)
+		if not container then return end
+		local ok, ch = pcall(function() return container:GetChildren() end)
 		if ok and type(ch) == "table" then
-			for _, g in ipairs(ch) do
-				if g and g:IsA("ScreenGui") and not tostring(g.Name):match("^THAIMOD_") then
-					table.insert(list, g)
+			for _, item in ipairs(ch) do
+				if item and item:IsA("ScreenGui") and not tostring(item.Name):match("^THAIMOD_") then
+					table.insert(guis, item)
 				end
 			end
 		end
 	end
-	scanParent(CoreGui)
-	scanParent(LocalPlayer:FindFirstChildOfClass("PlayerGui"))
+	addFrom(CoreGui)
+	addFrom(LocalPlayer:FindFirstChildOfClass("PlayerGui"))
 	if gethui then
-		pcall(function() scanParent(gethui()) end)
+		pcall(function() addFrom(gethui()) end)
 	end
-	return list
+	return guis
 end
 
-local function FindMainMenuFrame(gui)
-	local best = nil
-	local bestArea = 0
-	local desc = {}
-	pcall(function() desc = gui:GetDescendants() end)
-	for _, d in ipairs(desc) do
-		if d:IsA("Frame") or d:IsA("CanvasGroup") then
-			local sz = d.AbsoluteSize
-			local area = sz.X * sz.Y
-			if sz.X >= 260 and sz.Y >= 170 and area > bestArea then
-				bestArea = area
-				best = d
+local function FindPrimaryPanel(gui)
+	local bestObj = nil
+	local bestScore = 0
+	local list = {}
+	pcall(function() list = gui:GetDescendants() end)
+
+	for _, obj in ipairs(list) do
+		if obj:IsA("Frame") or obj:IsA("CanvasGroup") then
+			local sz = obj.AbsoluteSize
+			-- Bỏ qua khung nền toàn màn hình hoặc vệt đen sát mép trái
+			if sz.X >= 280 and sz.X <= 820 and sz.Y >= 190 and sz.Y <= 620 then
+				local area = sz.X * sz.Y
+				if area > bestScore then
+					bestScore = area
+					bestObj = obj
+				end
 			end
 		end
 	end
-	return best
+	return bestObj
 end
 
--- Nút bật/mở menu hoàng kim riêng cho Thaimod
-local function CreateRoyalToggleButton(targetMenu)
-	if not targetMenu then return end
-	local existing = CoreGui:FindFirstChild("THAIMOD_ROYAL_TOGGLE")
-	if existing then pcall(function() existing:Destroy() end) end
+-- Nút bật/mở menu phong cách hoàng kim
+local function EnsureRoyalMenuButton(menuFrame)
+	if not menuFrame then return end
+	local old = CoreGui:FindFirstChild("THAIMOD_ROYAL_BTN_GUI")
+	if old then pcall(function() old:Destroy() end) end
 
-	local ToggleGui = Instance.new("ScreenGui")
-	ToggleGui.Name = "THAIMOD_ROYAL_TOGGLE"
-	ToggleGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
-	ToggleGui.DisplayOrder = 10000
-	ToggleGui.ResetOnSpawn = false
-	ToggleGui.IgnoreGuiInset = true
-	Protect(ToggleGui)
+	local BtnGui = Instance.new("ScreenGui")
+	BtnGui.Name = "THAIMOD_ROYAL_BTN_GUI"
+	BtnGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+	BtnGui.DisplayOrder = 10000
+	BtnGui.ResetOnSpawn = false
+	BtnGui.IgnoreGuiInset = true
+	Protect(BtnGui)
 
-	local RoyalBtn = New("TextButton", {
-		Name = "RoyalToggleBtn",
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 14, 0.5, 0),
-		Size = UDim2.new(0, 62, 0, 42),
-		BackgroundColor3 = Color3.fromRGB(38, 12, 18),
+	local ToggleBtn = New("TextButton", {
+		Name = "ThaimodRoyalToggle",
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -18, 0.5, -20),
+		Size = UDim2.new(0, 68, 0, 44),
+		BackgroundColor3 = Color3.fromRGB(42, 13, 20),
 		BorderSizePixel = 0,
 		AutoButtonColor = false,
 		Text = "",
@@ -313,11 +377,11 @@ local function CreateRoyalToggleButton(targetMenu)
 		Active = true,
 		Draggable = true,
 		ZIndex = 300,
-		Parent = ToggleGui,
+		Parent = BtnGui,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 11) }),
+			New("UICorner", { CornerRadius = UDim.new(0, 12) }),
 			New("UIStroke", {
-				Color = THEME.GOLD,
+				Color = PALETTE.ACCENT_GOLD,
 				Thickness = 2,
 				Transparency = 0.05,
 			}),
@@ -326,25 +390,24 @@ local function CreateRoyalToggleButton(targetMenu)
 				Size = UDim2.new(1, 0, 1, 0),
 				Font = Enum.Font.FredokaOne,
 				Text = "><",
-				TextColor3 = THEME.GOLD,
+				TextColor3 = PALETTE.ACCENT_GOLD,
 				TextSize = 18,
 				ZIndex = 301,
 			}),
 		}
 	})
 
-	if RoyalBtn then
-		RoyalBtn.MouseButton1Click:Connect(function()
-			CircleRipple(RoyalBtn, Mouse and Mouse.X, Mouse and Mouse.Y)
+	if ToggleBtn then
+		ToggleBtn.MouseButton1Click:Connect(function()
+			CircleRipple(ToggleBtn, Mouse and Mouse.X, Mouse and Mouse.Y)
 			pcall(function()
-				targetMenu.Visible = not targetMenu.Visible
+				menuFrame.Visible = not menuFrame.Visible
 			end)
 		end)
 	end
 end
 
--- Áp dụng 1 lần gọn nhẹ sau khi UI game mở ra để tránh lag
-local function ApplyThaimodSkinOnce(gui)
+local function StyleAndTranslateGui(gui)
 	if not gui or not gui.Parent then return end
 	local desc = {}
 	pcall(function() desc = gui:GetDescendants() end)
@@ -352,68 +415,119 @@ local function ApplyThaimodSkinOnce(gui)
 	for _, obj in ipairs(desc) do
 		if obj and obj.Parent then
 			if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
-				local rawText = tostring(obj.Text or "")
-				if rawText:match("^%s*Credits%s*$") or rawText:match("^%s*Tín Dụng%s*$") then
+				local txt = tostring(obj.Text or "")
+				if IsZaloOnlyCreditText(txt) then
 					pcall(function()
-						obj.Visible = false
-						if obj.Parent and obj.Parent:IsA("GuiObject") and obj.Parent ~= gui then
-							obj.Parent.Visible = false
-						end
+						obj.Text = "Zalo: " .. API_CONFIG.ZALO_PHONE .. " (" .. API_CONFIG.ZALO_LINK .. ")"
 					end)
 				else
-					local converted = TranslateAndBrand(rawText)
-					if converted ~= rawText then
-						pcall(function() obj.Text = converted end)
+					local translated = TranslateText(txt)
+					if translated ~= txt then
+						pcall(function() obj.Text = translated end)
 					end
 				end
 
-				if IsPurple(obj.TextColor3) then
-					pcall(function() obj.TextColor3 = THEME.TEXT_MAIN end)
+				if IsPurpleLike(obj.TextColor3) then
+					pcall(function() obj.TextColor3 = PALETTE.TEXT end)
 				end
 			end
 
-			if obj:IsA("GuiObject") and IsPurple(obj.BackgroundColor3) then
-				pcall(function() obj.BackgroundColor3 = ToRedColor(obj.BackgroundColor3) end)
+			if obj:IsA("GuiObject") then
+				-- Dọn các khung/vệt đen kéo dài sát mép trái màn hình
+				local sz = obj.AbsoluteSize
+				local pos = obj.AbsolutePosition
+				local bg = obj.BackgroundColor3
+				local isPureBlack = (bg.R * 255 < 10 and bg.G * 255 < 10 and bg.B * 255 < 10)
+				if isPureBlack and obj.BackgroundTransparency < 0.9 and pos.X <= 12 and sz.X <= 140 and sz.Y >= 240 then
+					pcall(function()
+						obj.Visible = false
+						obj.BackgroundTransparency = 1
+					end)
+				elseif IsPurpleLike(bg) then
+					pcall(function()
+						obj.BackgroundColor3 = MapToThaimodRed(bg)
+					end)
+				end
+
+				if (obj:IsA("ImageLabel") or obj:IsA("ImageButton")) then
+					if IsPurpleLike(obj.ImageColor3) then
+						pcall(function()
+							obj.ImageColor3 = MapToThaimodRed(obj.ImageColor3)
+						end)
+					end
+				end
 			end
 
-			if (obj:IsA("ImageLabel") or obj:IsA("ImageButton")) and IsPurple(obj.ImageColor3) then
-				pcall(function() obj.ImageColor3 = ToRedColor(obj.ImageColor3) end)
-			end
-
-			if obj:IsA("UIStroke") and IsPurple(obj.Color) then
-				pcall(function() obj.Color = THEME.RED_ACCENT end)
+			if obj:IsA("UIStroke") and IsPurpleLike(obj.Color) then
+				pcall(function()
+					obj.Color = PALETTE.ACCENT_RED
+				end)
 			end
 		end
 	end
 
-	local mainMenu = FindMainMenuFrame(gui)
-	if mainMenu then
+	local panel = FindPrimaryPanel(gui)
+	if panel then
 		pcall(function()
-			local st = mainMenu:FindFirstChildOfClass("UIStroke")
-			if not st then
-				st = Instance.new("UIStroke")
-				st.Parent = mainMenu
+			-- Kích thước vừa phải, dễ bấm mà không co nhỏ hay lấn màn hình
+			local curW = panel.Size.X.Offset
+			local curH = panel.Size.Y.Offset
+			if curW > 0 and curH > 0 and curW < 540 then
+				panel.Size = UDim2.new(
+					panel.Size.X.Scale,
+					math.clamp(math.floor(curW * 1.12), 460, 560),
+					panel.Size.Y.Scale,
+					math.clamp(math.floor(curH * 1.12), 310, 390)
+				)
 			end
-			st.Color = THEME.GOLD
-			st.Thickness = 1.6
-			st.Transparency = 0.2
+
+			local stroke = panel:FindFirstChildOfClass("UIStroke")
+			if not stroke then
+				stroke = Instance.new("UIStroke")
+				stroke.Parent = panel
+			end
+			stroke.Color = PALETTE.ACCENT_GOLD
+			stroke.Thickness = 1.6
+			stroke.Transparency = 0.2
+
+			local corner = panel:FindFirstChildOfClass("UICorner")
+			if not corner then
+				corner = Instance.new("UICorner")
+				corner.CornerRadius = UDim.new(0, 12)
+				corner.Parent = panel
+			end
 		end)
-		CreateRoyalToggleButton(mainMenu)
+		EnsureRoyalMenuButton(panel)
 	end
 end
 
-local function HookGameUiOnceAfterLoad()
+local function StartThaimodUiSync()
 	task.spawn(function()
-		local appliedGuis = {}
-		for _ = 1, 12 do
-			local guis = CollectExternalGuis()
+		-- Đồng bộ theo nhịp vừa phải sau khi mở menu & khi mở thêm tab/panel mới
+		for _ = 1, 10 do
+			local guis = CollectTargetGuis()
 			for _, g in ipairs(guis) do
-				if not appliedGuis[g] and FindMainMenuFrame(g) then
-					appliedGuis[g] = true
-					ApplyThaimodSkinOnce(g)
-				end
+				StyleAndTranslateGui(g)
 			end
-			task.wait(0.6)
+			task.wait(0.8)
+		end
+
+		for _, g in ipairs(CollectTargetGuis()) do
+			pcall(function()
+				g.DescendantAdded:Connect(function(newObj)
+					task.wait(0.05)
+					if newObj and (newObj:IsA("TextLabel") or newObj:IsA("TextButton") or newObj:IsA("TextBox")) then
+						local t = tostring(newObj.Text or "")
+						if IsZaloOnlyCreditText(t) then
+							newObj.Text = "Zalo: " .. API_CONFIG.ZALO_PHONE
+						else
+							newObj.Text = TranslateText(t)
+						end
+					elseif newObj and newObj:IsA("GuiObject") and IsPurpleLike(newObj.BackgroundColor3) then
+						newObj.BackgroundColor3 = MapToThaimodRed(newObj.BackgroundColor3)
+					end
+				end)
+			end)
 		end
 	end)
 end
@@ -421,7 +535,7 @@ end
 local function LoadFreeVersionScript()
 	local url = Scripts.Free[GameId] or Scripts.Free[gameId]
 	if not url then
-		return false, "[Thaimod] Chưa có bản Free cho GameId: " .. tostring(GameId)
+		return false, "[Thaimod] Game này chưa có bản Free (GameId: " .. tostring(GameId) .. ")."
 	end
 
 	local ok, err = pcall(function()
@@ -430,16 +544,16 @@ local function LoadFreeVersionScript()
 		if type(fn) == "function" then
 			fn()
 		else
-			error("Không thể biên dịch script Free")
+			error("Không biên dịch được script Free")
 		end
 	end)
 
 	if not ok then
-		return false, "[Thaimod] Lỗi chạy bản Free: " .. tostring(err)
+		return false, "[Thaimod] Lỗi tải script Free: " .. tostring(err)
 	end
 
-	HookGameUiOnceAfterLoad()
-	return true, "Đã kích hoạt Thaimod Free thành công!"
+	StartThaimodUiSync()
+	return true, "Đã mở Thaimod Bản Miễn Phí!"
 end
 
 local function VerifyFreeKey(keyStr)
@@ -449,18 +563,17 @@ local function VerifyFreeKey(keyStr)
 	end
 	if not FREE_KEYS[keyStr] then
 		ClearKey()
-		return false, "KEY_INCORRECT", "Key không đúng (mặc định: THAIMOD_FREE)."
+		return false, "KEY_INCORRECT", "Key chưa đúng (key mẫu: THAIMOD_FREE)."
 	end
 
 	SaveKey(keyStr)
 	local env = (getgenv and getgenv()) or _G
 	if env then
 		env.thaimod_key = keyStr
-		env.thaimod_mode = "Free"
-		env.thaimod_copyright = API_CONFIG.COPYRIGHT
 		env.thaimod_zalo = API_CONFIG.ZALO_LINK
+		env.thaimod_copyright = API_CONFIG.COPYRIGHT
 	end
-	return true, "KEY_VALID", "Key hợp lệ! Đang chạy bản Free..."
+	return true, "KEY_VALID", "Key hợp lệ! Đang tải giao diện Thaimod..."
 end
 
 local function GetGameName()
@@ -470,17 +583,17 @@ local function GetGameName()
 	if ok and type(info) == "table" and info.Name then
 		return info.Name
 	end
-	return "Unknown"
+	return "Blox Fruits"
 end
 
 local function ShowKeyUI()
 	local busy = false
 
-	local supportInfo = {
-		{ label = "Hub", value = "Thaimod ©" },
-		{ label = "Zalo", value = "zalo.me/0362308018" },
-		{ label = "Game", value = GetGameName() },
-		{ label = "Bản", value = "Free" },
+	local infoRows = {
+		{ label = "Tên Hub", value = "Thaimod" },
+		{ label = "Zalo", value = API_CONFIG.ZALO_PHONE },
+		{ label = "Trò Chơi", value = GetGameName() },
+		{ label = "Chế Độ", value = "Miễn Phí" },
 	}
 
 	local SG = Instance.new("ScreenGui")
@@ -493,43 +606,43 @@ local function ShowKeyUI()
 
 	local Backdrop = New("Frame", {
 		BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-		BackgroundTransparency = 0.5,
+		BackgroundTransparency = 0.45,
 		BorderSizePixel = 0,
 		Size = UDim2.new(1, 0, 1, 0),
 		ZIndex = 200,
 		Parent = SG,
 	})
 
-	local W, H = 530, 356
+	local W, H = 536, 360
 	local Card = New("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
 		Size = UDim2.new(0, W, 0, H),
-		BackgroundColor3 = THEME.RED_BG,
+		BackgroundColor3 = PALETTE.BG_DARK,
 		BorderSizePixel = 0,
 		ZIndex = 201,
 		ClipsDescendants = true,
 		Parent = SG,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 14) }),
+			New("UICorner", { CornerRadius = UDim.new(0, 16) }),
 			New("UIStroke", {
-				Color = THEME.GOLD,
-				Transparency = 0.2,
+				Color = PALETTE.ACCENT_GOLD,
+				Transparency = 0.15,
 				Thickness = 1.6,
 			}),
 		}
 	})
 
 	local Header = New("Frame", {
-		BackgroundColor3 = THEME.RED_PANEL,
+		BackgroundColor3 = PALETTE.PANEL_ALT,
 		BorderSizePixel = 0,
-		Size = UDim2.new(1, 0, 0, 46),
+		Size = UDim2.new(1, 0, 0, 48),
 		ZIndex = 202,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 14) }),
+			New("UICorner", { CornerRadius = UDim.new(0, 16) }),
 			New("Frame", {
-				BackgroundColor3 = THEME.RED_PANEL,
+				BackgroundColor3 = PALETTE.PANEL_ALT,
 				BorderSizePixel = 0,
 				Position = UDim2.new(0, 0, 0.5, 0),
 				Size = UDim2.new(1, 0, 0.5, 0),
@@ -543,7 +656,7 @@ local function ShowKeyUI()
 		Position = UDim2.new(0, 14, 0.5, -11),
 		Size = UDim2.new(0, 22, 0, 22),
 		Image = THAIMOD_LOGO_ID,
-		ImageColor3 = THEME.GOLD,
+		ImageColor3 = PALETTE.ACCENT_GOLD,
 		ZIndex = 203,
 		Parent = Header,
 		Children = { New("UICorner", { CornerRadius = UDim.new(1, 0) }) }
@@ -552,10 +665,10 @@ local function ShowKeyUI()
 	New("TextLabel", {
 		BackgroundTransparency = 1,
 		Position = UDim2.new(0, 44, 0, 0),
-		Size = UDim2.new(1, -155, 1, 0),
+		Size = UDim2.new(1, -165, 1, 0),
 		Font = Enum.Font.FredokaOne,
-		Text = "Thaimod — Xác Thực Key",
-		TextColor3 = THEME.GOLD,
+		Text = "Thaimod — Kích Hoạt Key",
+		TextColor3 = PALETTE.TEXT,
 		TextSize = 16,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 203,
@@ -564,21 +677,21 @@ local function ShowKeyUI()
 
 	New("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
-		BackgroundColor3 = Color3.fromRGB(95, 20, 32),
+		BackgroundColor3 = Color3.fromRGB(110, 22, 34),
 		BorderSizePixel = 0,
-		Position = UDim2.new(1, -46, 0.5, 0),
-		Size = UDim2.new(0, 86, 0, 24),
+		Position = UDim2.new(1, -48, 0.5, 0),
+		Size = UDim2.new(0, 92, 0, 24),
 		ZIndex = 203,
 		Parent = Header,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 6) }),
-			New("UIStroke", { Color = THEME.GOLD, Transparency = 0.25, Thickness = 1 }),
+			New("UICorner", { CornerRadius = UDim.new(0, 8) }),
+			New("UIStroke", { Color = PALETTE.ACCENT_GOLD, Transparency = 0.25, Thickness = 1 }),
 			New("TextLabel", {
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, 0, 1, 0),
 				Font = Enum.Font.GothamBold,
-				Text = "HOÀNG KIM",
-				TextColor3 = THEME.GOLD,
+				Text = "MIỄN PHÍ",
+				TextColor3 = PALETTE.ACCENT_GOLD,
 				TextSize = 10,
 				ZIndex = 204
 			}),
@@ -588,41 +701,41 @@ local function ShowKeyUI()
 	local CloseBtn = New("ImageButton", {
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -12, 0.5, 0),
-		Size = UDim2.new(0, 24, 0, 24),
+		Position = UDim2.new(1, -14, 0.5, 0),
+		Size = UDim2.new(0, 22, 0, 22),
 		Image = "rbxassetid://79324227570635",
-		ImageColor3 = Color3.fromRGB(255, 118, 130),
+		ImageColor3 = PALETTE.ACCENT_CORAL,
 		ZIndex = 203,
 		Parent = Header
 	})
 	CloseBtn.MouseButton1Click:Connect(function() pcall(function() SG:Destroy() end) end)
 
-	local LW = 192
+	local LW = 196
 	local RX = LW + 22
 	local RW = W - RX - 14
 
 	local InfoBox = New("Frame", {
-		BackgroundColor3 = THEME.RED_PANEL,
+		BackgroundColor3 = PALETTE.PANEL,
 		BorderSizePixel = 0,
-		Position = UDim2.new(0, 14, 0, 56),
+		Position = UDim2.new(0, 14, 0, 58),
 		Size = UDim2.new(0, LW, 0, 126),
 		ZIndex = 202,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 9) }),
-			New("UIStroke", { Color = THEME.RED_ACCENT, Transparency = 0.35, Thickness = 1 }),
+			New("UICorner", { CornerRadius = UDim.new(0, 11) }),
+			New("UIStroke", { Color = PALETTE.ACCENT_RED, Transparency = 0.35, Thickness = 1 }),
 		}
 	})
 
 	local rowY = 10
-	for _, info in ipairs(supportInfo) do
+	for _, item in ipairs(infoRows) do
 		New("TextLabel", {
 			BackgroundTransparency = 1,
 			Position = UDim2.new(0, 10, 0, rowY),
-			Size = UDim2.new(0, 44, 0, 16),
+			Size = UDim2.new(0, 54, 0, 16),
 			Font = Enum.Font.GothamBold,
-			Text = info.label .. ":",
-			TextColor3 = THEME.GOLD,
+			Text = item.label .. ":",
+			TextColor3 = PALETTE.ACCENT_GOLD,
 			TextSize = 11,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			ZIndex = 203,
@@ -630,11 +743,11 @@ local function ShowKeyUI()
 		})
 		New("TextLabel", {
 			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 54, 0, rowY),
-			Size = UDim2.new(1, -62, 0, 16),
+			Position = UDim2.new(0, 64, 0, rowY),
+			Size = UDim2.new(1, -72, 0, 16),
 			Font = Enum.Font.Gotham,
-			Text = tostring(info.value),
-			TextColor3 = THEME.TEXT_MAIN,
+			Text = tostring(item.value),
+			TextColor3 = PALETTE.TEXT,
 			TextSize = 11,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
@@ -645,20 +758,20 @@ local function ShowKeyUI()
 	end
 
 	local ProfileBox = New("Frame", {
-		BackgroundColor3 = THEME.RED_PANEL,
+		BackgroundColor3 = PALETTE.PANEL,
 		BorderSizePixel = 0,
-		Position = UDim2.new(0, 14, 0, 190),
-		Size = UDim2.new(0, LW, 0, 134),
+		Position = UDim2.new(0, 14, 0, 192),
+		Size = UDim2.new(0, LW, 0, 132),
 		ZIndex = 202,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 9) }),
-			New("UIStroke", { Color = THEME.RED_ACCENT, Transparency = 0.35, Thickness = 1 }),
+			New("UICorner", { CornerRadius = UDim.new(0, 11) }),
+			New("UIStroke", { Color = PALETTE.ACCENT_RED, Transparency = 0.35, Thickness = 1 }),
 		}
 	})
 
 	local AvatarImg = New("ImageLabel", {
-		BackgroundColor3 = Color3.fromRGB(55, 20, 32),
+		BackgroundColor3 = Color3.fromRGB(58, 20, 32),
 		BorderSizePixel = 0,
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 12),
@@ -668,18 +781,18 @@ local function ShowKeyUI()
 		Parent = ProfileBox,
 		Children = {
 			New("UICorner", { CornerRadius = UDim.new(1, 0) }),
-			New("UIStroke", { Color = THEME.GOLD, Transparency = 0.2, Thickness = 1.4 }),
+			New("UIStroke", { Color = PALETTE.ACCENT_GOLD, Transparency = 0.2, Thickness = 1.4 }),
 		}
 	})
 
-	local DisplayNameLbl = New("TextLabel", {
+	New("TextLabel", {
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0),
 		Position = UDim2.new(0.5, 0, 0, 72),
 		Size = UDim2.new(1, -14, 0, 16),
 		Font = Enum.Font.GothamBold,
 		Text = LocalPlayer.DisplayName,
-		TextColor3 = THEME.TEXT_MAIN,
+		TextColor3 = PALETTE.TEXT,
 		TextSize = 12,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 203,
@@ -692,8 +805,8 @@ local function ShowKeyUI()
 		Position = UDim2.new(0.5, 0, 0, 90),
 		Size = UDim2.new(1, -14, 0, 15),
 		Font = Enum.Font.Gotham,
-		Text = "© Thaimod • @" .. LocalPlayer.Name,
-		TextColor3 = THEME.GOLD,
+		Text = "Zalo: " .. API_CONFIG.ZALO_PHONE,
+		TextColor3 = PALETTE.ACCENT_GOLD,
 		TextSize = 10,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 203,
@@ -712,15 +825,15 @@ local function ShowKeyUI()
 	end)
 
 	local NoticeBg = New("Frame", {
-		BackgroundColor3 = THEME.RED_PANEL,
+		BackgroundColor3 = PALETTE.PANEL,
 		BorderSizePixel = 0,
-		Position = UDim2.new(0, RX, 0, 56),
+		Position = UDim2.new(0, RX, 0, 58),
 		Size = UDim2.new(0, RW, 0, 48),
 		ZIndex = 202,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 9) }),
-			New("UIStroke", { Color = THEME.RED_ACCENT, Transparency = 0.35, Thickness = 1 }),
+			New("UICorner", { CornerRadius = UDim.new(0, 11) }),
+			New("UIStroke", { Color = PALETTE.ACCENT_RED, Transparency = 0.35, Thickness = 1 }),
 		}
 	})
 
@@ -729,25 +842,25 @@ local function ShowKeyUI()
 		Position = UDim2.new(0, 12, 0, 0),
 		Size = UDim2.new(1, -24, 1, 0),
 		Font = Enum.Font.Gotham,
-		TextColor3 = THEME.TEXT_MAIN,
+		TextColor3 = PALETTE.TEXT,
 		TextSize = 11,
 		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		Text = "Thaimod Free — Nhập key rồi bấm Vào Bản Free để mở.",
+		Text = "Nhập key để mở giao diện tiếng Việt của Thaimod.",
 		ZIndex = 203,
 		Parent = NoticeBg
 	})
 
 	local StatusBar = New("Frame", {
-		BackgroundColor3 = THEME.RED_PANEL,
+		BackgroundColor3 = PALETTE.PANEL,
 		BorderSizePixel = 0,
-		Position = UDim2.new(0, RX, 0, 112),
+		Position = UDim2.new(0, RX, 0, 114),
 		Size = UDim2.new(0, RW, 0, 32),
 		ZIndex = 202,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 8) }),
-			New("UIStroke", { Color = THEME.RED_ACCENT, Transparency = 0.35, Thickness = 1 }),
+			New("UICorner", { CornerRadius = UDim.new(0, 9) }),
+			New("UIStroke", { Color = PALETTE.ACCENT_RED, Transparency = 0.35, Thickness = 1 }),
 		}
 	})
 
@@ -756,8 +869,8 @@ local function ShowKeyUI()
 		Position = UDim2.new(0, 12, 0, 0),
 		Size = UDim2.new(1, -24, 1, 0),
 		Font = Enum.Font.GothamBold,
-		Text = "Key mặc định: THAIMOD_FREE • Sẵn sàng",
-		TextColor3 = THEME.GOLD,
+		Text = "Key mẫu: THAIMOD_FREE",
+		TextColor3 = PALETTE.ACCENT_GOLD,
 		TextSize = 11,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
@@ -766,27 +879,26 @@ local function ShowKeyUI()
 	})
 
 	local InputBg = New("Frame", {
-		BackgroundColor3 = THEME.RED_INPUT,
+		BackgroundColor3 = PALETTE.INPUT_BG,
 		BorderSizePixel = 0,
-		Position = UDim2.new(0, RX, 0, 152),
+		Position = UDim2.new(0, RX, 0, 154),
 		Size = UDim2.new(0, RW, 0, 46),
 		ZIndex = 204,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 9) }),
-			New("UIStroke", { Color = THEME.GOLD, Transparency = 0.25, Thickness = 1.3 }),
+			New("UICorner", { CornerRadius = UDim.new(0, 11) }),
+			New("UIStroke", { Color = PALETTE.ACCENT_GOLD, Transparency = 0.25, Thickness = 1.3 }),
 		}
 	})
 
-	local KeyInput = New("TextBox", {
-		BackgroundTransparency = 1,
+	local KeyInput = New("TextBox", {BackgroundTransparency = 1,
 		Position = UDim2.new(0, 12, 0, 0),
 		Size = UDim2.new(1, -24, 1, 0),
 		Font = Enum.Font.GothamBold,
-		PlaceholderText = "Chạm để nhập key: THAIMOD_FREE",
-		PlaceholderColor3 = Color3.fromRGB(205, 130, 140),
+		PlaceholderText = "Nhập key: THAIMOD_FREE",
+		PlaceholderColor3 = PALETTE.TEXT_MUTED,
 		Text = "",
-		TextColor3 = THEME.TEXT_MAIN,
+		TextColor3 = PALETTE.TEXT,
 		TextSize = 13,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ClearTextOnFocus = false,
@@ -796,11 +908,11 @@ local function ShowKeyUI()
 
 	local StatusLabel = New("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, RX, 0, 206),
+		Position = UDim2.new(0, RX, 0, 208),
 		Size = UDim2.new(0, RW, 0, 18),
 		Font = Enum.Font.GothamBold,
 		Text = "HWID: " .. GetHWID():sub(1, 16) .. "...",
-		TextColor3 = Color3.fromRGB(245, 165, 175),
+		TextColor3 = PALETTE.TEXT_MUTED,
 		TextSize = 10,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 204,
@@ -810,7 +922,7 @@ local function ShowKeyUI()
 	local function SetStatus(msg, col)
 		if StatusLabel then
 			StatusLabel.Text = msg
-			StatusLabel.TextColor3 = col or Color3.fromRGB(245, 165, 175)
+			StatusLabel.TextColor3 = col or PALETTE.TEXT_MUTED
 		end
 	end
 
@@ -823,7 +935,7 @@ local function ShowKeyUI()
 	local function SubmitKeyAndRunFree(keyStr)
 		if busy then return end
 		busy = true
-		SetStatus("Đang kiểm tra key Thaimod...", THEME.GOLD)
+		SetStatus("Đang kiểm tra key...", PALETTE.ACCENT_GOLD)
 		task.wait(0.08)
 
 		local valid, code, msg = VerifyFreeKey(keyStr)
@@ -838,27 +950,27 @@ local function ShowKeyUI()
 		end
 
 		if LRMStatusLabel then
-			LRMStatusLabel.Text = "Key hợp lệ • Đang mở bản Free"
+			LRMStatusLabel.Text = "Đã xác nhận key • Đang mở menu"
 			LRMStatusLabel.TextColor3 = Color3.fromRGB(115, 245, 165)
 		end
 		SetStatus(msg, Color3.fromRGB(115, 245, 165))
 
 		local ranOk, ranMsg = LoadFreeVersionScript()
 		if ranOk then
-			Notify("Thaimod © Free", ranMsg)
+			Notify("Thaimod", ranMsg)
 			task.wait(0.15)
 			AnimateClose()
 		else
 			busy = false
 			SetStatus(ranMsg, Color3.fromRGB(255, 170, 95))
-			Notify("Thaimod Free", ranMsg)
+			Notify("Thaimod", ranMsg)
 		end
 	end
 
 	local EnterBtn = New("TextButton", {
-		BackgroundColor3 = THEME.RED_ACCENT,
+		BackgroundColor3 = PALETTE.ACCENT_RED,
 		BorderSizePixel = 0,
-		Position = UDim2.new(0, RX, 0, 232),
+		Position = UDim2.new(0, RX, 0, 234),
 		Size = UDim2.new(0, RW, 0, 44),
 		AutoButtonColor = false,
 		Text = "",
@@ -866,14 +978,14 @@ local function ShowKeyUI()
 		ZIndex = 204,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 9) }),
-			New("UIStroke", { Color = THEME.GOLD, Thickness = 1.2, Transparency = 0.25 }),
+			New("UICorner", { CornerRadius = UDim.new(0, 11) }),
+			New("UIStroke", { Color = PALETTE.ACCENT_GOLD, Thickness = 1.2, Transparency = 0.25 }),
 			New("TextLabel", {
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, 0, 1, 0),
 				Font = Enum.Font.FredokaOne,
-				Text = "Xác Nhận Key — Mở Bản Free",
-				TextColor3 = THEME.TEXT_MAIN,
+				Text = "Kích Hoạt & Mở Menu",
+				TextColor3 = PALETTE.TEXT,
 				TextSize = 13,
 				ZIndex = 205
 			})
@@ -885,7 +997,7 @@ local function ShowKeyUI()
 			Tween(EnterBtn, { BackgroundColor3 = Color3.fromRGB(235, 55, 80) }, 0.12)
 		end)
 		EnterBtn.MouseLeave:Connect(function()
-			Tween(EnterBtn, { BackgroundColor3 = THEME.RED_ACCENT }, 0.14)
+			Tween(EnterBtn, { BackgroundColor3 = PALETTE.ACCENT_RED }, 0.14)
 		end)
 		EnterBtn.MouseButton1Click:Connect(function()
 			CircleRipple(EnterBtn, Mouse and Mouse.X, Mouse and Mouse.Y)
@@ -905,7 +1017,7 @@ local function ShowKeyUI()
 		Size = UDim2.new(1, -28, 0, 18),
 		Font = Enum.Font.GothamBold,
 		Text = API_CONFIG.COPYRIGHT,
-		TextColor3 = THEME.GOLD,
+		TextColor3 = PALETTE.ACCENT_GOLD,
 		TextSize = 10,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 204,

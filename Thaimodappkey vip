@@ -21,17 +21,16 @@ local THAIMOD_LOGO_ID = "rbxassetid://6031094678"
 local FOLDER = "Thaimod Hub"
 local KEY_FILE = FOLDER .. "/ThaimodFreeKey.json"
 
--- Bảng màu đỏ san hô / đỏ ruby mới, không dùng đường viền vàng
 local PALETTE = {
 	BRAND = "Thaimod",
-	BG_MAIN = Color3.fromRGB(28, 10, 14),
-	CARD_BG = Color3.fromRGB(46, 15, 22),
-	CARD_ALT = Color3.fromRGB(62, 19, 28),
-	INPUT_BG = Color3.fromRGB(20, 7, 10),
-	PRIMARY = Color3.fromRGB(228, 48, 72),
-	SECONDARY = Color3.fromRGB(255, 112, 96),
-	TEXT = Color3.fromRGB(255, 240, 243),
-	TEXT_SOFT = Color3.fromRGB(245, 182, 190),
+	BG_MAIN = Color3.fromRGB(26, 10, 14),
+	CARD_BG = Color3.fromRGB(44, 15, 21),
+	CARD_ALT = Color3.fromRGB(58, 18, 27),
+	INPUT_BG = Color3.fromRGB(18, 7, 10),
+	PRIMARY = Color3.fromRGB(224, 46, 70),
+	SECONDARY = Color3.fromRGB(255, 196, 74),
+	TEXT = Color3.fromRGB(255, 238, 241),
+	TEXT_SOFT = Color3.fromRGB(240, 174, 183),
 }
 
 local VI_MAP = {
@@ -300,15 +299,13 @@ local function TranslateText(raw)
 	return s
 end
 
-local function IsPurpleOrGold(col)
+local function IsPurpleLike(col)
 	if typeof(col) ~= "Color3" then return false end
 	local r, g, b = col.R * 255, col.G * 255, col.B * 255
-	local purplish = (b > r + 14) or (r > 65 and b > 105 and g < 160)
-	local yellowish = (r > 180 and g > 150 and b < 110)
-	return purplish or yellowish
+	return (b > r + 14) or (r > 65 and b > 105 and g < 160)
 end
 
-local function MapToRubyCoral(col)
+local function MapToRedAccent(col)
 	if typeof(col) ~= "Color3" then return col end
 	local r, g, b = col.R * 255, col.G * 255, col.B * 255
 	local level = math.clamp(math.max(r, b) / 255, 0.16, 1)
@@ -361,14 +358,13 @@ local function FindPrimaryPanel(gui)
 	return bestObj
 end
 
--- Nút bật/mở menu gọn ở góc dưới bên trái/phải, không có dấu X thừa
-local function EnsureToggleButton(menuFrame)
+local function EnsureRoyalToggle(menuFrame)
 	if not menuFrame then return end
-	local old = CoreGui:FindFirstChild("THAIMOD_TOGGLE_GUI")
+	local old = CoreGui:FindFirstChild("THAIMOD_ROYAL_BTN_GUI")
 	if old then pcall(function() old:Destroy() end) end
 
 	local BtnGui = Instance.new("ScreenGui")
-	BtnGui.Name = "THAIMOD_TOGGLE_GUI"
+	BtnGui.Name = "THAIMOD_ROYAL_BTN_GUI"
 	BtnGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
 	BtnGui.DisplayOrder = 10000
 	BtnGui.ResetOnSpawn = false
@@ -376,10 +372,10 @@ local function EnsureToggleButton(menuFrame)
 	Protect(BtnGui)
 
 	local ToggleBtn = New("TextButton", {
-		Name = "ThaimodToggle",
+		Name = "ThaimodRoyalToggle",
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 18, 1, -24),
-		Size = UDim2.new(0, 62, 0, 40),
+		Size = UDim2.new(0, 64, 0, 42),
 		BackgroundColor3 = PALETTE.CARD_ALT,
 		BorderSizePixel = 0,
 		AutoButtonColor = false,
@@ -390,19 +386,19 @@ local function EnsureToggleButton(menuFrame)
 		ZIndex = 300,
 		Parent = BtnGui,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 14) }),
+			New("UICorner", { CornerRadius = UDim.new(0, 12) }),
 			New("UIStroke", {
 				Color = PALETTE.SECONDARY,
-				Thickness = 1.4,
-				Transparency = 0.15,
+				Thickness = 1.8,
+				Transparency = 0.1,
 			}),
 			New("TextLabel", {
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, 0, 1, 0),
 				Font = Enum.Font.FredokaOne,
 				Text = "><",
-				TextColor3 = PALETTE.TEXT,
-				TextSize = 17,
+				TextColor3 = PALETTE.SECONDARY,
+				TextSize = 18,
 				ZIndex = 301,
 			}),
 		}
@@ -428,7 +424,6 @@ local function StyleAndTranslateGui(gui)
 			if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
 				local txt = tostring(obj.Text or "")
 				if txt:match("^%s*[xX×]%s*$") then
-					-- Ẩn nút X góc trên phải của thanh menu gốc nếu có
 					local pos = obj.AbsolutePosition
 					if pos.Y < 160 then
 						pcall(function() obj.Visible = false end)
@@ -444,7 +439,7 @@ local function StyleAndTranslateGui(gui)
 					end
 				end
 
-				if IsPurpleOrGold(obj.TextColor3) then
+				if IsPurpleLike(obj.TextColor3) then
 					pcall(function() obj.TextColor3 = PALETTE.TEXT end)
 				end
 			end
@@ -459,30 +454,29 @@ local function StyleAndTranslateGui(gui)
 						obj.Visible = false
 						obj.BackgroundTransparency = 1
 					end)
-				elseif IsPurpleOrGold(bg) then
+				elseif IsPurpleLike(bg) then
 					pcall(function()
-						obj.BackgroundColor3 = MapToRubyCoral(bg)
+						obj.BackgroundColor3 = MapToRedAccent(bg)
 					end)
 				end
 
 				if (obj:IsA("ImageLabel") or obj:IsA("ImageButton")) then
 					local imgName = tostring(obj.Name):lower()
-					-- Ẩn logo cũ ở góc trên trái nếu nằm vùng góc trái trên
 					if pos.X < 210 and pos.Y < 150 and sz.X >= 36 and sz.X <= 130 and sz.Y >= 36 and sz.Y <= 130 then
 						if not imgName:find("toggle") and not imgName:find("thaimod") then
 							pcall(function() obj.Visible = false end)
 						end
-					elseif IsPurpleOrGold(obj.ImageColor3) then
+					elseif IsPurpleLike(obj.ImageColor3) then
 						pcall(function()
-							obj.ImageColor3 = MapToRubyCoral(obj.ImageColor3)
+							obj.ImageColor3 = MapToRedAccent(obj.ImageColor3)
 						end)
 					end
 				end
 			end
 
-			if obj:IsA("UIStroke") and IsPurpleOrGold(obj.Color) then
+			if obj:IsA("UIStroke") and IsPurpleLike(obj.Color) then
 				pcall(function()
-					obj.Color = PALETTE.SECONDARY
+					obj.Color = PALETTE.PRIMARY
 					obj.Transparency = 0.35
 				end)
 			end
@@ -491,42 +485,13 @@ local function StyleAndTranslateGui(gui)
 
 	local panel = FindPrimaryPanel(gui)
 	if panel then
-		pcall(function()
-			local curW = panel.Size.X.Offset
-			local curH = panel.Size.Y.Offset
-			if curW > 0 and curH > 0 and curW < 540 then
-				panel.Size = UDim2.new(
-					panel.Size.X.Scale,
-					math.clamp(math.floor(curW * 1.12), 460, 560),
-					panel.Size.Y.Scale,
-					math.clamp(math.floor(curH * 1.12), 310, 390)
-				)
-			end
-
-			local corner = panel:FindFirstChildOfClass("UICorner")
-			if not corner then
-				corner = Instance.new("UICorner")
-				corner.CornerRadius = UDim.new(0, 16)
-				corner.Parent = panel
-			else
-				corner.CornerRadius = UDim.new(0, 16)
-			end
-
-			-- Không dùng viền vàng; chỉ giữ viền đỏ mềm nhẹ
-			local stroke = panel:FindFirstChildOfClass("UIStroke")
-			if stroke then
-				stroke.Color = PALETTE.PRIMARY
-				stroke.Thickness = 1.2
-				stroke.Transparency = 0.4
-			end
-		end)
-		EnsureToggleButton(panel)
+		EnsureRoyalToggle(panel)
 	end
 end
 
 local function StartThaimodUiSync()
 	task.spawn(function()
-		for _ = 1, 10 do
+		for _ = 1, 8 do
 			local guis = CollectTargetGuis()
 			for _, g in ipairs(guis) do
 				StyleAndTranslateGui(g)
@@ -545,11 +510,8 @@ local function StartThaimodUiSync()
 						else
 							newObj.Text = TranslateText(t)
 						end
-					elseif newObj and newObj:IsA("GuiObject") and IsPurpleOrGold(newObj.BackgroundColor3) then
-						newObj.BackgroundColor3 = MapToRubyCoral(newObj.BackgroundColor3)
-					elseif newObj and newObj:IsA("UIStroke") and IsPurpleOrGold(newObj.Color) then
-						newObj.Color = PALETTE.SECONDARY
-						newObj.Transparency = 0.35
+					elseif newObj and newObj:IsA("GuiObject") and IsPurpleLike(newObj.BackgroundColor3) then
+						newObj.BackgroundColor3 = MapToRedAccent(newObj.BackgroundColor3)
 					end
 				end)
 			end)
@@ -649,10 +611,10 @@ local function ShowKeyUI()
 		ClipsDescendants = true,
 		Parent = SG,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 18) }),
+			New("UICorner", { CornerRadius = UDim.new(0, 16) }),
 			New("UIStroke", {
 				Color = PALETTE.PRIMARY,
-				Transparency = 0.25,
+				Transparency = 0.2,
 				Thickness = 1.4,
 			}),
 		}
@@ -665,7 +627,7 @@ local function ShowKeyUI()
 		ZIndex = 202,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 18) }),
+			New("UICorner", { CornerRadius = UDim.new(0, 16) }),
 			New("Frame", {
 				BackgroundColor3 = PALETTE.CARD_ALT,
 				BorderSizePixel = 0,
@@ -713,64 +675,9 @@ local function ShowKeyUI()
 			New("TextLabel", {
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, 0, 1, 0),
-								Font = Enum.Font.GothamBold,
+				Font = Enum.Font.GothamBold,
 				Text = "MIỄN PHÍ",
-				TextColor3 = PALETTE.TEXT,
-				TextSize = 10,
-				ZIndex = 204
-			}),
-		}
-	})
-
-	local CloseBtn = New("ImageButton", {
-		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -14, 0.5, 0),
-		Size = UDim2.new(0, 22, 0, 22),
-		Image = "rbxassetid://79324227570635",
-		ImageColor3 = PALETTE.SECONDARY,
-		ZIndex = 203,
-		Parent = Header
-	})
-	CloseBtn.MouseButton1Click:Connect(function() pcall(function() SG:Destroy() end) end)
-
-	local LW = 196
-	local RX = LW + 22
-	local RW = W - RX - 14
-
-	local InfoBox = New("Frame", {
-		BackgroundColor3 = PALETTE.CARD_BG,
-		BorderSizePixel = 0,
-		Position = UDim2.new(0, 14, 0, 58),
-		Size = UDim2.new(0, LW, 0, 126),
-		ZIndex = 202,
-		Parent = Card,
-		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 14) }),
-		}
-	})
-
-	local rowY = 10
-	for _, item in ipairs(infoRows) do
-		New("TextLabel", {
-			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 10, 0, rowY),
-			Size = UDim2.new(0, 54, 0, 16),
-			Font = Enum.Font.GothamBold,
-			Text = item.label .. ":",
-			TextColor3 = PALETTE.SECONDARY,
-			TextSize = 11,
-			TextXAlignment = Enum.TextXAlignment.Left,
-			ZIndex = 203,
-			Parent = InfoBox
-		})
-		New("TextLabel", {
-			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 64, 0, rowY),
-			Size = UDim2.new(1, -72, 0, 16),
-					Font = Enum.Font.GothamBold,
-				Text = "MIỄN PHÍ",
-				TextColor3 = PALETTE.TEXT,
+				TextColor3 = PALETTE.SECONDARY,
 				TextSize = 10,
 				ZIndex = 204
 			}),

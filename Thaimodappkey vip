@@ -358,24 +358,25 @@ local function FindPrimaryPanel(gui)
 	return bestObj
 end
 
-local function EnsureRoyalToggle(menuFrame)
+-- Giữ duy nhất 1 nút biểu tượng cài đặt (⚙) để bật/tắt menu
+local function EnsureSingleSettingsToggle(menuFrame)
 	if not menuFrame then return end
-	local old = CoreGui:FindFirstChild("THAIMOD_ROYAL_BTN_GUI")
+	local old = CoreGui:FindFirstChild("THAIMOD_SETTINGS_BTN_GUI")
 	if old then pcall(function() old:Destroy() end) end
 
 	local BtnGui = Instance.new("ScreenGui")
-	BtnGui.Name = "THAIMOD_ROYAL_BTN_GUI"
+	BtnGui.Name = "THAIMOD_SETTINGS_BTN_GUI"
 	BtnGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
 	BtnGui.DisplayOrder = 10000
 	BtnGui.ResetOnSpawn = false
 	BtnGui.IgnoreGuiInset = true
 	Protect(BtnGui)
 
-	local ToggleBtn = New("TextButton", {
-		Name = "ThaimodRoyalToggle",
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 18, 1, -24),
-		Size = UDim2.new(0, 64, 0, 42),
+	local SettingsBtn = New("TextButton", {
+		Name = "ThaimodSettingsToggle",
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 14, 0.5, 0),
+		Size = UDim2.new(0, 48, 0, 48),
 		BackgroundColor3 = PALETTE.CARD_ALT,
 		BorderSizePixel = 0,
 		AutoButtonColor = false,
@@ -386,7 +387,7 @@ local function EnsureRoyalToggle(menuFrame)
 		ZIndex = 300,
 		Parent = BtnGui,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 12) }),
+			New("UICorner", { CornerRadius = UDim.new(1, 0) }),
 			New("UIStroke", {
 				Color = PALETTE.SECONDARY,
 				Thickness = 1.8,
@@ -395,18 +396,18 @@ local function EnsureRoyalToggle(menuFrame)
 			New("TextLabel", {
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, 0, 1, 0),
-				Font = Enum.Font.FredokaOne,
-				Text = "><",
+				Font = Enum.Font.GothamBold,
+				Text = "⚙",
 				TextColor3 = PALETTE.SECONDARY,
-				TextSize = 18,
+				TextSize = 20,
 				ZIndex = 301,
 			}),
 		}
 	})
 
-	if ToggleBtn then
-		ToggleBtn.MouseButton1Click:Connect(function()
-			CircleRipple(ToggleBtn, Mouse and Mouse.X, Mouse and Mouse.Y)
+	if SettingsBtn then
+		SettingsBtn.MouseButton1Click:Connect(function()
+			CircleRipple(SettingsBtn, Mouse and Mouse.X, Mouse and Mouse.Y)
 			pcall(function()
 				menuFrame.Visible = not menuFrame.Visible
 			end)
@@ -414,7 +415,7 @@ local function EnsureRoyalToggle(menuFrame)
 	end
 end
 
-local function StyleAndTranslateGui(gui)
+local function CleanupLeftCloseButtonsAndStyle(gui)
 	if not gui or not gui.Parent then return end
 	local desc = {}
 	pcall(function() desc = gui:GetDescendants() end)
@@ -423,10 +424,18 @@ local function StyleAndTranslateGui(gui)
 		if obj and obj.Parent then
 			if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
 				local txt = tostring(obj.Text or "")
-				if txt:match("^%s*[xX×]%s*$") then
-					local pos = obj.AbsolutePosition
-					if pos.Y < 160 then
-						pcall(function() obj.Visible = false end)
+				local trimmed = txt:match("^%s*(.-)%s*$") or ""
+				local pos = obj.AbsolutePosition
+
+				-- Xóa/ẩn các dấu X thừa ở góc trái hoặc trên thanh đầu
+				if trimmed:lower() == "x" or trimmed == "×" or trimmed == "✕" or trimmed == "✖" then
+					if pos.X < 360 or pos.Y < 220 then
+						pcall(function()
+							obj.Visible = false
+							if obj:IsA("TextButton") then
+								obj.Active = false
+							end
+						end)
 					end
 				elseif IsOldCreditText(txt) then
 					pcall(function()
@@ -449,7 +458,7 @@ local function StyleAndTranslateGui(gui)
 				local pos = obj.AbsolutePosition
 				local bg = obj.BackgroundColor3
 				local isPureBlack = (bg.R * 255 < 10 and bg.G * 255 < 10 and bg.B * 255 < 10)
-				if isPureBlack and obj.BackgroundTransparency < 0.9 and pos.X <= 12 and sz.X <= 140 and sz.Y >= 240 then
+				if isPureBlack and obj.BackgroundTransparency < 0.9 and pos.X <= 14 and sz.X <= 150 and sz.Y >= 200 then
 					pcall(function()
 						obj.Visible = false
 						obj.BackgroundTransparency = 1
@@ -460,17 +469,23 @@ local function StyleAndTranslateGui(gui)
 					end)
 				end
 
-				if (obj:IsA("ImageLabel") or obj:IsA("ImageButton")) then
-					local imgName = tostring(obj.Name):lower()
-					if pos.X < 210 and pos.Y < 150 and sz.X >= 36 and sz.X <= 130 and sz.Y >= 36 and sz.Y <= 130 then
-						if not imgName:find("toggle") and not imgName:find("thaimod") then
-							pcall(function() obj.Visible = false end)
-						end
-					elseif IsPurpleLike(obj.ImageColor3) then
+				-- Ẩn các nút icon đóng nhỏ ở góc trái
+				if (obj:IsA("ImageButton") or obj:IsA("TextButton")) and pos.X < 260 and sz.X > 0 and sz.X <= 54 and sz.Y > 0 and sz.Y <= 54 then
+					local nLow = tostring(obj.Name):lower()
+					if nLow:find("close") or nLow:find("exit") or nLow:find("hide") then
 						pcall(function()
-							obj.ImageColor3 = MapToRedAccent(obj.ImageColor3)
+							obj.Visible = false
+							if obj:IsA("TextButton") or obj:IsA("ImageButton") then
+								obj.Active = false
+							end
 						end)
 					end
+				end
+
+				if (obj:IsA("ImageLabel") or obj:IsA("ImageButton")) and IsPurpleLike(obj.ImageColor3) then
+					pcall(function()
+						obj.ImageColor3 = MapToRedAccent(obj.ImageColor3)
+					end)
 				end
 			end
 
@@ -485,7 +500,7 @@ local function StyleAndTranslateGui(gui)
 
 	local panel = FindPrimaryPanel(gui)
 	if panel then
-		EnsureRoyalToggle(panel)
+		EnsureSingleSettingsToggle(panel)
 	end
 end
 
@@ -494,7 +509,7 @@ local function StartThaimodUiSync()
 		for _ = 1, 8 do
 			local guis = CollectTargetGuis()
 			for _, g in ipairs(guis) do
-				StyleAndTranslateGui(g)
+				CleanupLeftCloseButtonsAndStyle(g)
 			end
 			task.wait(0.8)
 		end
@@ -505,7 +520,11 @@ local function StartThaimodUiSync()
 					task.wait(0.05)
 					if newObj and (newObj:IsA("TextLabel") or newObj:IsA("TextButton") or newObj:IsA("TextBox")) then
 						local t = tostring(newObj.Text or "")
-						if IsOldCreditText(t) then
+						local tr = t:match("^%s*(.-)%s*$") or ""
+						local pos = newObj.AbsolutePosition
+						if (tr:lower() == "x" or tr == "×") and (pos.X < 360 or pos.Y < 220) then
+							newObj.Visible = false
+						elseif IsOldCreditText(t) then
 							newObj.Text = "Zalo: " .. API_CONFIG.ZALO_PHONE
 						else
 							newObj.Text = TranslateText(t)
@@ -1012,3 +1031,4 @@ task.spawn(function()
 		warn("[Thaimod UI Error] " .. tostring(err))
 	end
 end)
+

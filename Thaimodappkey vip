@@ -18,7 +18,7 @@ local Scripts = {
 
 local THAIMOD_LOGO_ID = "rbxassetid://6031094678"
 local FOLDER = "Thaimod Hub"
-local KEY_FILE = FOLDER .. "/FreeKey.json"
+local KEY_FILE = FOLDER .. "/ThaimodFreeKey.json"
 
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
@@ -173,10 +173,10 @@ local function ClearKey()
 	end)
 end
 
-local function LoadFreeScript()
+local function LoadFreeVersionScript()
 	local url = Scripts.Free[GameId] or Scripts.Free[gameId]
 	if not url then
-		return false, "Game này chưa có script Free (GameId: " .. tostring(GameId) .. ")."
+		return false, "[Thaimod] Chưa có Free Version cho GameId: " .. tostring(GameId)
 	end
 
 	local ok, err = pcall(function()
@@ -185,31 +185,32 @@ local function LoadFreeScript()
 		if type(fn) == "function" then
 			fn()
 		else
-			error("Không thể biên dịch script Free")
+			error("Không biên dịch được Free Version")
 		end
 	end)
 
 	if not ok then
-		return false, "Lỗi tải script Free: " .. tostring(err)
+		return false, "[Thaimod] Lỗi chạy Free Version: " .. tostring(err)
 	end
-	return true, "Đã chạy bản Thaimod Free!"
+
+	return true, "Đã kích hoạt Thaimod Free Version!"
 end
 
 local function VerifyFreeKey(keyStr)
 	keyStr = CleanKey(keyStr)
 	if keyStr == "" then
-		return false, "empty", "Vui lòng nhập key trước."
+		return false, "empty", "Vui lòng nhập key Thaimod trước."
 	end
 	if not FREE_KEYS[keyStr] then
 		ClearKey()
-		return false, "KEY_INCORRECT", "Key Free không đúng (mặc định: THAIMOD_FREE)."
+		return false, "KEY_INCORRECT", "Key không đúng (mặc định: THAIMOD_FREE)."
 	end
 
 	SaveKey(keyStr)
 	local env = (getgenv and getgenv()) or _G
 	if env then
-		env.thaimod_free_key = keyStr
-		env.thaimod_tier = "Free"
+		env.thaimod_key = keyStr
+		env.thaimod_mode = "Free Version"
 		env.thaimod_copyright = API_CONFIG.COPYRIGHT
 		env.thaimod_zalo = API_CONFIG.ZALO_LINK
 	end
@@ -217,7 +218,7 @@ local function VerifyFreeKey(keyStr)
 		_G.thaimod_copyright = API_CONFIG.COPYRIGHT
 	end
 
-	return true, "KEY_VALID", "Key hợp lệ! Đang chạy bản Free..."
+	return true, "KEY_VALID", "Key hợp lệ! Đang mở Thaimod Free Version..."
 end
 
 local function GetGameName()
@@ -234,14 +235,14 @@ local function ShowKeyUI()
 	local busy = false
 
 	local supportInfo = {
-		{ label = "Brand", value = "Thaimod ©" },
+		{ label = "Hub", value = "Thaimod ©" },
 		{ label = "Zalo", value = "zalo.me/0362308018" },
 		{ label = "Game", value = GetGameName() },
-		{ label = "Mode", value = "Free + Key" },
+		{ label = "Bản", value = "Free Version" },
 	}
 
 	local SG = Instance.new("ScreenGui")
-	SG.Name = "TM_FREE_" .. tostring(math.random(1e6))
+	SG.Name = "THAIMOD_FREE_UI_" .. tostring(math.random(1e6))
 	SG.ZIndexBehavior = Enum.ZIndexBehavior.Global
 	SG.DisplayOrder = 9999
 	SG.ResetOnSpawn = false
@@ -257,7 +258,8 @@ local function ShowKeyUI()
 		Parent = SG,
 	})
 
-	local W, H = 442, 298
+	-- Bảng to lên dễ thao tác trên màn hình điện thoại lẫn máy tính
+	local W, H = 520, 350
 	local Card = New("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.new(0.5, 0, 0.5, 0),
@@ -269,27 +271,27 @@ local function ShowKeyUI()
 		ClipsDescendants = true,
 		Parent = SG,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 12) }),
+			New("UICorner", { CornerRadius = UDim.new(0, 14) }),
 			New("UIStroke", {
-				Color = Color3.fromRGB(220, 55, 75),
-				Transparency = 0.25,
-				Thickness = 1.3,
+				Color = Color3.fromRGB(225, 55, 78),
+				Transparency = 0.2,
+				Thickness = 1.5,
 				ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 			}),
 		}
 	})
 
 	local Header = New("Frame", {
-		BackgroundColor3 = Color3.fromRGB(36, 15, 22),
+		BackgroundColor3 = Color3.fromRGB(38, 15, 23),
 		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
-		Size = UDim2.new(1, 0, 0, 40),
+		Size = UDim2.new(1, 0, 0, 46),
 		ZIndex = 202,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 12) }),
+			New("UICorner", { CornerRadius = UDim.new(0, 14) }),
 			New("Frame", {
-				BackgroundColor3 = Color3.fromRGB(36, 15, 22),
+				BackgroundColor3 = Color3.fromRGB(38, 15, 23),
 				BorderSizePixel = 0,
 				Position = UDim2.new(0, 0, 0.5, 0),
 				Size = UDim2.new(1, 0, 0.5, 0),
@@ -300,10 +302,10 @@ local function ShowKeyUI()
 
 	New("ImageLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 11, 0.5, -9),
-		Size = UDim2.new(0, 18, 0, 18),
+		Position = UDim2.new(0, 14, 0.5, -11),
+		Size = UDim2.new(0, 22, 0, 22),
 		Image = THAIMOD_LOGO_ID,
-		ImageColor3 = Color3.fromRGB(255, 85, 105),
+		ImageColor3 = Color3.fromRGB(255, 88, 108),
 		ZIndex = 203,
 		Parent = Header,
 		Children = {
@@ -313,12 +315,12 @@ local function ShowKeyUI()
 
 	New("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 35, 0, 0),
-		Size = UDim2.new(1, -140, 1, 0),
+		Position = UDim2.new(0, 44, 0, 0),
+		Size = UDim2.new(1, -155, 1, 0),
 		Font = Enum.Font.FredokaOne,
-		Text = "Thaimod © — Free Key System",
-		TextColor3 = Color3.fromRGB(255, 225, 230),
-		TextSize = 14,
+		Text = "Thaimod — Free Version Key",
+		TextColor3 = Color3.fromRGB(255, 228, 233),
+		TextSize = 16,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ZIndex = 203,
 		Parent = Header
@@ -326,22 +328,22 @@ local function ShowKeyUI()
 
 	New("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
-		BackgroundColor3 = Color3.fromRGB(115, 20, 35),
+		BackgroundColor3 = Color3.fromRGB(120, 22, 38),
 		BorderSizePixel = 0,
-		Position = UDim2.new(1, -38, 0.5, 0),
-		Size = UDim2.new(0, 74, 0, 20),
+		Position = UDim2.new(1, -46, 0.5, 0),
+		Size = UDim2.new(0, 88, 0, 24),
 		ZIndex = 203,
 		Parent = Header,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 5) }),
-			New("UIStroke", { Color = Color3.fromRGB(255, 95, 115), Transparency = 0.25, Thickness = 1 }),
+			New("UICorner", { CornerRadius = UDim.new(0, 6) }),
+			New("UIStroke", { Color = Color3.fromRGB(255, 98, 118), Transparency = 0.25, Thickness = 1 }),
 			New("TextLabel", {
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, 0, 1, 0),
 				Font = Enum.Font.GothamBold,
-				Text = "FREE",
-				TextColor3 = Color3.fromRGB(255, 210, 218),
-				TextSize = 10,
+				Text = "FREE VER",
+				TextColor3 = Color3.fromRGB(255, 215, 222),
+				TextSize = 11,
 				ZIndex = 204
 			}),
 		}
@@ -350,72 +352,72 @@ local function ShowKeyUI()
 	local CloseBtn = New("ImageButton", {
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -8, 0.5, 0),
-		Size = UDim2.new(0, 18, 0, 18),
+		Position = UDim2.new(1, -12, 0.5, 0),
+		Size = UDim2.new(0, 24, 0, 24),
 		Image = "rbxassetid://79324227570635",
-		ImageColor3 = Color3.fromRGB(255, 115, 125),
+		ImageColor3 = Color3.fromRGB(255, 118, 130),
 		ZIndex = 203,
 		Parent = Header
 	})
 	CloseBtn.MouseButton1Click:Connect(function() pcall(function() SG:Destroy() end) end)
 
-	local LW = 168
-	local RX = LW + 16
-	local RW = W - RX - 10
+	local LW = 192
+	local RX = LW + 20
+	local RW = W - RX - 12
 
 	local InfoBox = New("Frame", {
 		BackgroundColor3 = Color3.fromRGB(32, 15, 21),
 		BorderSizePixel = 0,
-		Position = UDim2.new(0, 8, 0, 48),
-		Size = UDim2.new(0, LW, 0, 108),
+		Position = UDim2.new(0, 12, 0, 56),
+		Size = UDim2.new(0, LW, 0, 124),
 		ZIndex = 202,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 8) }),
-			New("UIStroke", { Color = Color3.fromRGB(190, 45, 65), Transparency = 0.4, Thickness = 1 }),
+			New("UICorner", { CornerRadius = UDim.new(0, 9) }),
+			New("UIStroke", { Color = Color3.fromRGB(195, 48, 68), Transparency = 0.35, Thickness = 1 }),
 		}
 	})
 
-	local rowY = 8
+	local rowY = 10
 	for _, info in ipairs(supportInfo) do
 		New("TextLabel", {
 			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 9, 0, rowY),
-			Size = UDim2.new(0, 46, 0, 14),
+			Position = UDim2.new(0, 10, 0, rowY),
+			Size = UDim2.new(0, 44, 0, 16),
 			Font = Enum.Font.GothamBold,
 			Text = info.label .. ":",
-			TextColor3 = Color3.fromRGB(235, 130, 145),
-			TextSize = 10,
+			TextColor3 = Color3.fromRGB(240, 135, 150),
+			TextSize = 11,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			ZIndex = 203,
 			Parent = InfoBox
 		})
 		New("TextLabel", {
 			BackgroundTransparency = 1,
-			Position = UDim2.new(0, 55, 0, rowY),
-			Size = UDim2.new(1, -62, 0, 14),
+			Position = UDim2.new(0, 54, 0, rowY),
+			Size = UDim2.new(1, -62, 0, 16),
 			Font = Enum.Font.Gotham,
 			Text = tostring(info.value),
-			TextColor3 = Color3.fromRGB(255, 220, 225),
-			TextSize = 10,
+			TextColor3 = Color3.fromRGB(255, 225, 230),
+			TextSize = 11,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTruncate = Enum.TextTruncate.AtEnd,
 			ZIndex = 203,
 			Parent = InfoBox
 		})
-		rowY = rowY + 24
+		rowY = rowY + 26
 	end
 
 	local ProfileBox = New("Frame", {
 		BackgroundColor3 = Color3.fromRGB(32, 15, 21),
 		BorderSizePixel = 0,
-		Position = UDim2.new(0, 8, 0, 162),
-		Size = UDim2.new(0, LW, 0, 108),
+		Position = UDim2.new(0, 12, 0, 188),
+		Size = UDim2.new(0, LW, 0, 124),
 		ZIndex = 202,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 8) }),
-			New("UIStroke", { Color = Color3.fromRGB(190, 45, 65), Transparency = 0.4, Thickness = 1 }),
+			New("UICorner", { CornerRadius = UDim.new(0, 9) }),
+			New("UIStroke", { Color = Color3.fromRGB(195, 48, 68), Transparency = 0.35, Thickness = 1 }),
 		}
 	})
 
@@ -423,26 +425,26 @@ local function ShowKeyUI()
 		BackgroundColor3 = Color3.fromRGB(55, 20, 32),
 		BorderSizePixel = 0,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 10),
-		Size = UDim2.new(0, 44, 0, 44),
+		Position = UDim2.new(0.5, 0, 0, 12),
+		Size = UDim2.new(0, 52, 0, 52),
 		Image = "",
 		ZIndex = 203,
 		Parent = ProfileBox,
 		Children = {
 			New("UICorner", { CornerRadius = UDim.new(1, 0) }),
-			New("UIStroke", { Color = Color3.fromRGB(235, 70, 90), Transparency = 0.25, Thickness = 1.2 }),
+			New("UIStroke", { Color = Color3.fromRGB(238, 72, 92), Transparency = 0.25, Thickness = 1.3 }),
 		}
 	})
 
 	local DisplayNameLbl = New("TextLabel", {
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 58),
-		Size = UDim2.new(1, -12, 0, 14),
+		Position = UDim2.new(0.5, 0, 0, 70),
+		Size = UDim2.new(1, -14, 0, 16),
 		Font = Enum.Font.GothamBold,
 		Text = LocalPlayer.DisplayName,
-		TextColor3 = Color3.fromRGB(255, 225, 230),
-		TextSize = 11,
+		TextColor3 = Color3.fromRGB(255, 228, 233),
+		TextSize = 12,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 203,
 		Parent = ProfileBox
@@ -451,12 +453,12 @@ local function ShowKeyUI()
 	New("TextLabel", {
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.new(0.5, 0, 0, 74),
-		Size = UDim2.new(1, -12, 0, 13),
+		Position = UDim2.new(0.5, 0, 0, 88),
+		Size = UDim2.new(1, -14, 0, 15),
 		Font = Enum.Font.Gotham,
 		Text = "© Thaimod • @" .. LocalPlayer.Name,
-		TextColor3 = Color3.fromRGB(220, 145, 155),
-		TextSize = 9,
+		TextColor3 = Color3.fromRGB(225, 148, 158),
+		TextSize = 10,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 203,
 		Parent = ProfileBox
@@ -476,26 +478,26 @@ local function ShowKeyUI()
 	local NoticeBg = New("Frame", {
 		BackgroundColor3 = Color3.fromRGB(32, 15, 21),
 		BorderSizePixel = 0,
-		Position = UDim2.new(0, RX, 0, 48),
-		Size = UDim2.new(0, RW, 0, 46),
+		Position = UDim2.new(0, RX, 0, 56),
+		Size = UDim2.new(0, RW, 0, 54),
 		ZIndex = 202,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 8) }),
+			New("UICorner", { CornerRadius = UDim.new(0, 9) }),
 			New("UIStroke", { Color = Color3.fromRGB(235, 70, 90), Transparency = 0.35, Thickness = 1 }),
 		}
 	})
 
 	New("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 10, 0, 0),
-		Size = UDim2.new(1, -20, 1, 0),
+		Position = UDim2.new(0, 12, 0, 0),
+		Size = UDim2.new(1, -24, 1, 0),
 		Font = Enum.Font.Gotham,
-		TextColor3 = Color3.fromRGB(255, 200, 208),
-		TextSize = 10,
+		TextColor3 = Color3.fromRGB(255, 205, 212),
+		TextSize = 11,
 		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		Text = "© Thaimod Free — Bấm Free Version hoặc nhập key để mở bản Free.",
+		Text = "Thaimod Free Version — Nhập key rồi bấm Enter Key để chạy thẳng bản Free.",
 		ZIndex = 203,
 		Parent = NoticeBg
 	})
@@ -503,24 +505,24 @@ local function ShowKeyUI()
 	local StatusBar = New("Frame", {
 		BackgroundColor3 = Color3.fromRGB(32, 15, 21),
 		BorderSizePixel = 0,
-		Position = UDim2.new(0, RX, 0, 102),
-		Size = UDim2.new(0, RW, 0, 28),
+		Position = UDim2.new(0, RX, 0, 118),
+		Size = UDim2.new(0, RW, 0, 32),
 		ZIndex = 202,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 7) }),
-			New("UIStroke", { Color = Color3.fromRGB(190, 45, 65), Transparency = 0.4, Thickness = 1 }),
+			New("UICorner", { CornerRadius = UDim.new(0, 8) }),
+			New("UIStroke", { Color = Color3.fromRGB(195, 48, 68), Transparency = 0.35, Thickness = 1 }),
 		}
 	})
 
 	local LRMStatusLabel = New("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 10, 0, 0),
-		Size = UDim2.new(1, -20, 1, 0),
+		Position = UDim2.new(0, 12, 0, 0),
+		Size = UDim2.new(1, -24, 1, 0),
 		Font = Enum.Font.GothamBold,
-		Text = "Thaimod Free • Sẵn sàng chạy",
-		TextColor3 = Color3.fromRGB(245, 175, 185),
-		TextSize = 10,
+		Text = "Thaimod Free • Nhập key để mở Free Version",
+		TextColor3 = Color3.fromRGB(248, 178, 188),
+		TextSize = 11,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 203,
@@ -530,26 +532,26 @@ local function ShowKeyUI()
 	local InputBg = New("Frame", {
 		BackgroundColor3 = Color3.fromRGB(18, 8, 12),
 		BorderSizePixel = 0,
-		Position = UDim2.new(0, RX, 0, 138),
-		Size = UDim2.new(0, RW, 0, 36),
+		Position = UDim2.new(0, RX, 0, 158),
+		Size = UDim2.new(0, RW, 0, 42),
 		ZIndex = 202,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 8) }),
-			New("UIStroke", { Color = Color3.fromRGB(220, 55, 75), Transparency = 0.3, Thickness = 1 }),
+			New("UICorner", { CornerRadius = UDim.new(0, 9) }),
+			New("UIStroke", { Color = Color3.fromRGB(225, 55, 78), Transparency = 0.25, Thickness = 1.2 }),
 		}
 	})
 
 	local KeyInput = New("TextBox", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 10, 0, 0),
-		Size = UDim2.new(1, -20, 1, 0),
+		Position = UDim2.new(0, 12, 0, 0),
+		Size = UDim2.new(1, -24, 1, 0),
 		Font = Enum.Font.GothamBold,
-		PlaceholderText = "Nhập key Thaimod Free...",
-		PlaceholderColor3 = Color3.fromRGB(165, 95, 105),
+		PlaceholderText = "Nhập key Thaimod (VD: THAIMOD_FREE)...",
+		PlaceholderColor3 = Color3.fromRGB(170, 98, 108),
 		Text = "",
-		TextColor3 = Color3.fromRGB(255, 230, 235),
-		TextSize = 11,
+		TextColor3 = Color3.fromRGB(255, 232, 236),
+		TextSize = 12,
 		TextXAlignment = Enum.TextXAlignment.Left,
 		ClearTextOnFocus = false,
 		ZIndex = 203,
@@ -558,12 +560,12 @@ local function ShowKeyUI()
 
 	local StatusLabel = New("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, RX, 0, 179),
-		Size = UDim2.new(0, RW, 0, 14),
+		Position = UDim2.new(0, RX, 0, 206),
+		Size = UDim2.new(0, RW, 0, 16),
 		Font = Enum.Font.GothamBold,
-		Text = "HWID: " .. GetHWID():sub(1, 14) .. "...",
-		TextColor3 = Color3.fromRGB(235, 155, 165),
-		TextSize = 9,
+		Text = "HWID: " .. GetHWID():sub(1, 16) .. "...",
+		TextColor3 = Color3.fromRGB(238, 158, 168),
+		TextSize = 10,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		ZIndex = 202,
 		Parent = Card
@@ -572,41 +574,20 @@ local function ShowKeyUI()
 	local function SetStatus(msg, col)
 		if StatusLabel then
 			StatusLabel.Text = msg
-			StatusLabel.TextColor3 = col or Color3.fromRGB(235, 155, 165)
+			StatusLabel.TextColor3 = col or Color3.fromRGB(238, 158, 168)
 		end
 	end
 
 	local function AnimateClose()
-		Tween(Card, { Size = UDim2.new(0, W * 0.7, 0, H * 0.7), BackgroundTransparency = 1 }, 0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+		Tween(Card, { Size = UDim2.new(0, W * 0.75, 0, H * 0.75), BackgroundTransparency = 1 }, 0.18, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
 		Tween(Backdrop, { BackgroundTransparency = 1 }, 0.18, Enum.EasingStyle.Quint)
 		task.delay(0.2, function() pcall(function() SG:Destroy() end) end)
 	end
 
-	local function RunFreeAndClose(statusText)
-		local ok, msg = LoadFreeScript()
-		if ok then
-			if LRMStatusLabel then
-				LRMStatusLabel.Text = "Thaimod Free Đang Chạy"
-				LRMStatusLabel.TextColor3 = Color3.fromRGB(115, 245, 165)
-			end
-			if DisplayNameLbl then
-				DisplayNameLbl.TextColor3 = Color3.fromRGB(145, 245, 180)
-			end
-			SetStatus(statusText or msg, Color3.fromRGB(115, 245, 165))
-			Notify("Thaimod © Free", msg)
-			task.wait(0.2)
-			AnimateClose()
-		else
-			busy = false
-			SetStatus(msg, Color3.fromRGB(255, 165, 95))
-			Notify("Thaimod Free", msg)
-		end
-	end
-
-	local function SubmitKey(keyStr)
+	local function SubmitKeyAndRunFree(keyStr)
 		if busy then return end
 		busy = true
-		SetStatus("Đang kiểm tra key Free...", Color3.fromRGB(255, 150, 165))
+		SetStatus("Đang xác thực key Thaimod...", Color3.fromRGB(255, 155, 170))
 		task.wait(0.12)
 
 		local valid, code, msg = VerifyFreeKey(keyStr)
@@ -615,109 +596,83 @@ local function ShowKeyUI()
 			local col = (code == "empty") and Color3.fromRGB(255, 195, 95) or Color3.fromRGB(255, 95, 115)
 			SetStatus(msg, col)
 			if code ~= "empty" then
-				Notify("Key Không Hợp Lệ", msg)
+				Notify("Thaimod Key", msg)
 			end
 			return
 		end
 
-		RunFreeAndClose(msg)
+		if LRMStatusLabel then
+			LRMStatusLabel.Text = "Key OK • Đang chạy Free Version"
+			LRMStatusLabel.TextColor3 = Color3.fromRGB(115, 245, 165)
+		end
+		if DisplayNameLbl then
+			DisplayNameLbl.TextColor3 = Color3.fromRGB(145, 245, 180)
+		end
+		SetStatus(msg, Color3.fromRGB(115, 245, 165))
+
+		local ranOk, ranMsg = LoadFreeVersionScript()
+		if ranOk then
+			Notify("Thaimod © Free Version", ranMsg)
+			task.wait(0.2)
+			AnimateClose()
+		else
+			busy = false
+			SetStatus(ranMsg, Color3.fromRGB(255, 170, 95))
+			Notify("Thaimod Free Version", ranMsg)
+		end
 	end
-
-	local BtnY = 200
-	local BtnH = 36
-	local BtnGap = 8
-	local BtnW = math.floor((RW - BtnGap) / 2)
-
-	local FreeBtn = New("TextButton", {
-		BackgroundColor3 = Color3.fromRGB(120, 22, 38),
-		BorderSizePixel = 0,
-		Position = UDim2.new(0, RX, 0, BtnY),
-		Size = UDim2.new(0, BtnW, 0, BtnH),
-		AutoButtonColor = false,
-		Text = "",
-		ClipsDescendants = true,
-		ZIndex = 202,
-		Parent = Card,
-		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 8) }),
-			New("TextLabel", {
-				BackgroundTransparency = 1,
-				Size = UDim2.new(1, 0, 1, 0),
-				Font = Enum.Font.FredokaOne,
-				Text = "Free Version",
-				TextColor3 = Color3.fromRGB(255, 225, 230),
-				TextSize = 12,
-				ZIndex = 203
-			})
-		}
-	})
 
 	local EnterBtn = New("TextButton", {
-		BackgroundColor3 = Color3.fromRGB(195, 35, 60),
+		BackgroundColor3 = Color3.fromRGB(200, 36, 62),
 		BorderSizePixel = 0,
-		Position = UDim2.new(0, RX + BtnW + BtnGap, 0, BtnY),
-		Size = UDim2.new(0, RW - BtnW - BtnGap, 0, BtnH),
+		Position = UDim2.new(0, RX, 0, 228),
+		Size = UDim2.new(0, RW, 0, 42),
 		AutoButtonColor = false,
 		Text = "",
 		ClipsDescendants = true,
 		ZIndex = 202,
 		Parent = Card,
 		Children = {
-			New("UICorner", { CornerRadius = UDim.new(0, 8) }),
+			New("UICorner", { CornerRadius = UDim.new(0, 9) }),
 			New("TextLabel", {
 				BackgroundTransparency = 1,
 				Size = UDim2.new(1, 0, 1, 0),
 				Font = Enum.Font.FredokaOne,
-				Text = "Enter Key",
-				TextColor3 = Color3.fromRGB(255, 240, 242),
-				TextSize = 12,
+				Text = "Enter Key — Chạy Free Version",
+				TextColor3 = Color3.fromRGB(255, 242, 244),
+				TextSize = 13,
 				ZIndex = 203
 			})
 		}
 	})
-
-	if FreeBtn then
-		FreeBtn.MouseEnter:Connect(function()
-			Tween(FreeBtn, { BackgroundColor3 = Color3.fromRGB(145, 30, 50) }, 0.12)
-		end)
-		FreeBtn.MouseLeave:Connect(function()
-			Tween(FreeBtn, { BackgroundColor3 = Color3.fromRGB(120, 22, 38) }, 0.14)
-		end)
-		FreeBtn.MouseButton1Click:Connect(function()
-			if busy then return end
-			busy = true
-			CircleRipple(FreeBtn, Mouse and Mouse.X, Mouse and Mouse.Y)
-			RunFreeAndClose("Đang mở bản Thaimod Free...")
-		end)
-	end
 
 	if EnterBtn then
 		EnterBtn.MouseEnter:Connect(function()
-			Tween(EnterBtn, { BackgroundColor3 = Color3.fromRGB(220, 50, 75) }, 0.12)
+			Tween(EnterBtn, { BackgroundColor3 = Color3.fromRGB(225, 52, 78) }, 0.12)
 		end)
 		EnterBtn.MouseLeave:Connect(function()
-			Tween(EnterBtn, { BackgroundColor3 = Color3.fromRGB(195, 35, 60) }, 0.14)
+			Tween(EnterBtn, { BackgroundColor3 = Color3.fromRGB(200, 36, 62) }, 0.14)
 		end)
 		EnterBtn.MouseButton1Click:Connect(function()
 			CircleRipple(EnterBtn, Mouse and Mouse.X, Mouse and Mouse.Y)
-			SubmitKey(KeyInput and KeyInput.Text or "")
+			SubmitKeyAndRunFree(KeyInput and KeyInput.Text or "")
 		end)
 	end
 
 	if KeyInput then
 		KeyInput.FocusLost:Connect(function(enterPressed)
-			if enterPressed then SubmitKey(KeyInput.Text) end
+			if enterPressed then SubmitKeyAndRunFree(KeyInput.Text) end
 		end)
 	end
 
 	New("TextLabel", {
 		BackgroundTransparency = 1,
-		Position = UDim2.new(0, 8, 1, -22),
-		Size = UDim2.new(1, -16, 0, 16),
+		Position = UDim2.new(0, 12, 1, -24),
+		Size = UDim2.new(1, -24, 0, 18),
 		Font = Enum.Font.GothamBold,
 		Text = API_CONFIG.COPYRIGHT,
-		TextColor3 = Color3.fromRGB(225, 130, 145),
-		TextSize = 9,
+		TextColor3 = Color3.fromRGB(230, 135, 150),
+		TextSize = 10,
 		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 203,
 		Parent = Card
